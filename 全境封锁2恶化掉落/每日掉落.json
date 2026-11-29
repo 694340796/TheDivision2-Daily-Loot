@@ -1,5 +1,5 @@
 {
-  "snapshot_date": "2026-11-28",
+  "snapshot_date": "2026-11-29",
   "reset_hour_utc": 8,
   "current_playlist": 9,
   "labels_en": {
@@ -172,56 +172,54 @@
       "mission_code": "PEN",
       "mission": "五角大楼",
       "mission_en": "The Pentagon",
-      "loot": "再铸者",
-      "loot_en": "Refactor",
-      "category": "装备组",
-      "loot_code": "set_v",
-      "loot_uid": "E03CE5EA675C09EF00036D3F8DE98E71",
-      "loot_mitem": "gearbrand_set_v.mgearbrand"
+      "loot": "中国光能工业公司",
+      "loot_en": "China Light Industries Corporation",
+      "category": "品牌套装",
+      "loot_code": "e",
+      "loot_uid": "5D4179F159C399D4000037A587D705FC",
+      "loot_mitem": "gearbrand_e.mgearbrand",
+      "loot_alias": "China Light Industries"
     },
     {
       "mission_code": "DARPA",
       "mission": "国防高等研究计划署实验室",
       "mission_en": "DARPA Research Labs",
-      "loot": "日蚀协定",
-      "loot_en": "Eclipse Protocol",
-      "category": "装备组",
-      "loot_code": "set_k",
-      "loot_uid": "346395BC5E8196600003A68E5D01ACA4",
-      "loot_mitem": "gearbrand_set_k.mgearbrand"
+      "loot": "霰弹枪",
+      "loot_en": "Shotgun",
+      "category": "武器类型"
     },
     {
       "mission_code": "DUA",
       "mission": "区域联盟体育馆",
       "mission_en": "District Union Arena",
-      "loot": "索寇罗夫企业",
-      "loot_en": "Sokolov Concern",
+      "loot": "栅状钢铁",
+      "loot_en": "Palisade Steelworks",
       "category": "品牌套装",
-      "loot_code": "p",
-      "loot_uid": "5D4179F159C39B310000388C1E53B2E7",
-      "loot_mitem": "gearbrand_p.mgearbrand"
+      "loot_code": "b1",
+      "loot_uid": "E03CE5EA6544F1DB0003695002241309",
+      "loot_mitem": "gearbrand_b1.mgearbrand"
     },
     {
       "mission_code": "RI",
       "mission": "罗斯福岛",
       "mission_en": "Roosevelt Island",
-      "loot": "烈焰大炮",
-      "loot_en": "Hotshot",
+      "loot": "倾斜天平",
+      "loot_en": "Tipping Scales",
       "category": "装备组",
-      "loot_code": "set_P",
-      "loot_uid": "F58BDD56638DAB0F000381EA06C06607",
-      "loot_mitem": "gearbrand_set_p.mgearbrand"
+      "loot_code": "set_x",
+      "loot_uid": "B005013568537CA5000370D56FB662AF",
+      "loot_mitem": "gearbrand_set_x.mgearbrand"
     },
     {
       "mission_code": "SAHQ",
       "mission": "航天局总部",
       "mission_en": "Space Administration HQ",
-      "loot": "彼得罗夫防御集团",
-      "loot_en": "Petrov Defense Group",
-      "category": "品牌套装",
-      "loot_code": "d",
-      "loot_uid": "5D4179F159C399B400003790529752CA",
-      "loot_mitem": "gearbrand_d.mgearbrand"
+      "loot": "芳心终结者",
+      "loot_en": "Heartbreaker",
+      "category": "装备组",
+      "loot_code": "set_n",
+      "loot_uid": "B3CF2E9261530F7C00036363CE1EC8CB",
+      "loot_mitem": "gearbrand_set_n.mgearbrand"
     }
   ],
   "playlists": [
@@ -615,10 +613,50 @@
     {
       "playlist": 9,
       "start": "2026-11-24",
-      "end": "2026-11-28"
+      "end": "2026-11-29"
     }
   ],
   "history": [
+    [
+      "2026-11-29",
+      9,
+      "PEN",
+      "五角大楼",
+      "中国光能工业公司",
+      "品牌套装"
+    ],
+    [
+      "2026-11-29",
+      9,
+      "DARPA",
+      "国防高等研究计划署实验室",
+      "霰弹枪",
+      "武器类型"
+    ],
+    [
+      "2026-11-29",
+      9,
+      "DUA",
+      "区域联盟体育馆",
+      "栅状钢铁",
+      "品牌套装"
+    ],
+    [
+      "2026-11-29",
+      9,
+      "RI",
+      "罗斯福岛",
+      "倾斜天平",
+      "装备组"
+    ],
+    [
+      "2026-11-29",
+      9,
+      "SAHQ",
+      "航天局总部",
+      "芳心终结者",
+      "装备组"
+    ],
     [
       "2026-11-28",
       9,
@@ -9502,6 +9540,16 @@
   ],
   "vendor": [
     [
+      "2026-11-29",
+      "武器箱",
+      "霰弹枪"
+    ],
+    [
+      "2026-11-29",
+      "装备箱",
+      "胸甲"
+    ],
+    [
       "2026-11-28",
       "武器箱",
       "霰弹枪"
@@ -12825,13 +12873,19 @@
       "updated_at": "2026-11-28 08:02",
       "playlist": 9,
       "source_updated_at": "2026-11-28 09:02"
+    },
+    "2026-11-29": {
+      "source": "prototrack",
+      "updated_at": "2026-11-29 08:00",
+      "playlist": 9,
+      "source_updated_at": "2026-11-29 09:00"
     }
   },
   "meta": {
-    "last_sync": "2026-11-28 08:02",
-    "source_updated_at": "2026-11-28 09:02",
-    "prototrack_date": "2026-11-28",
-    "prototrack_updated_at": "2026-11-28 09:02"
+    "last_sync": "2026-11-29 08:00",
+    "source_updated_at": "2026-11-29 09:00",
+    "prototrack_date": "2026-11-29",
+    "prototrack_updated_at": "2026-11-29 09:00"
   },
   "loot_canonical": {
     "真实爱国者": {
@@ -13283,6 +13337,6 @@
       "mitem": "gearbrand_set_d1.mgearbrand"
     }
   },
-  "_github_fetched_at": "2026-11-28T16:19:19+08:00",
+  "_github_fetched_at": "2026-11-29T16:01:04+08:00",
   "_github_source_url": "https://agenthub.fans/assets/loot/target_loot.json"
 }
