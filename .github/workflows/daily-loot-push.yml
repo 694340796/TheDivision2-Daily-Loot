@@ -46,6 +46,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
 
       - name: Send daily intelligence to QQ group
+        if: always()
         run: python scripts/send_qq_daily_loot.py
         env:
           QQ_BOT_APP_ID: ${{ secrets.QQ_BOT_APP_ID }}
