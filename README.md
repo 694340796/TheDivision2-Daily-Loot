@@ -88,17 +88,33 @@ npm run deploy
 - 未公布或无法解析的字段显示“官方未公布”，不猜测；抓取失败时保留旧公告且不阻断每日掉落任务。
 - **稳定性说明：** 这是无令牌的公开镜像方案，不是 X 官方 API。公开 Nitter/RSS 镜像可能限流、变更或停止服务，因此不能保证每次都能取到最新动态。X API 或可靠的第三方数据 API 才能提供更稳定的自动化读取。
 
-## QQ 官方机器人（新增独立模块）
+## QQ 官方机器人定时群推送
 
-仓库新增 `qqbot/` 目录，提供个人 QQ 官方机器人接入服务：
+QQ 推送使用 GitHub Actions 短时任务直接调用 QQ 官方 HTTP API，不运行 VPS、Docker、WebSocket Gateway，也不接收实时群聊事件。
 
-- 使用 `AppID + AppSecret`，由腾讯官方 Node.js SDK 自动获取和刷新 Access Token。
-- 通过 WebSocket Gateway 接收群聊事件。
-- 收到群聊消息时自动发现并保存 `group_openid`，无需手动配置 `QQ_GROUP_OPENID`。
-- 支持 `#qq绑定`、`#qq测试`、`#qq状态` 被动回复命令。
-- 提供健康检查和受管理令牌保护的群聊列表接口。
-- 独立 Docker 部署，不影响现有黑盒 Bot、每日掉落及维护公告工作流。
+### GitHub Secrets
 
-接入说明、环境变量和完整部署步骤见 [qqbot/README.md](qqbot/README.md)。
+在 Settings → Secrets and variables → Actions 中配置：
 
-**注意：** 当前 QQ 模块先完成 Gateway 连接、群聊自动发现和被动回复验证；尚未启用每日掉落、服务器维护或原型贮藏箱的定时主动推送。主动消息能力需先在实际机器人账号上验证平台权限和额度。
+- `QQ_BOT_APP_ID`：QQ 开放平台 AppID。
+- `QQ_BOT_APP_SECRET`：QQ 开放平台 AppSecret。
+- `QQ_GROUP_OPENID`：目标群的 Group OpenID（不是普通 QQ 群号）。
+
+### 推送内容与触发时间
+
+- 每日掉落：`Daily Loot Fetch` 成功结束后，等待 5 秒，由 `Daily Loot Push` 发送。QQ 端将现有三张卡片（服务器维护、每日掉落、原型贮藏箱）转换为三条普通文本消息。
+- 服务器维护：由现有每小时维护公告工作流触发；发现新公告后，分别推送到黑盒 Bot 和 QQ 群。
+- QQ 推送使用普通文本消息，不包含黑盒卡片的图片和倒计时组件。
+
+### 重要的平台限制
+
+QQ 官方群聊发送接口要求使用 Group OpenID。没有有效用户消息或事件上下文的定时发送属于主动消息；如果机器人账号未获得 QQ 平台允许的群聊主动推送权限，接口会返回 `40034105`（主动消息失败，无权限）。GitHub Secrets、代码或工作流无法自行开通该权限。
+
+官方接口说明：<https://github.com/tencent-connect/bot-docs/blob/main/docs/develop/api-v2/server-inter/message/send-receive/send.md>
+
+### 故障隔离
+
+- 未配置完整 QQ Secrets 时，QQ 推送自动跳过，现有黑盒 Bot 不受影响。
+- QQ API 调用失败时记录错误；维护公告仍会照常发送黑盒 Bot。
+- 每日 QQ 推送在黑盒 Bot 推送步骤之后执行，QQ 失败不会撤回已经发送的黑盒消息。
+- `scripts/qqbot_client.py` 仅负责 Access Token 和群消息 HTTP 请求；没有长连接、消息监听或常驻服务。
