@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""由 Cloudflare Worker 每小时触发：检查 @TheDivisionGame 最近一小时维护公告并推送。"""
+"""由 Cloudflare Worker 每小时触发：检查 @TheDivisionGame 最近一小时维护公告并推送到黑盒 Bot。"""
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +16,6 @@ if str(ROOT) not in sys.path:
 
 from blackbox_bot.heychat_client import HeychatBot
 from blackbox_bot.loot_reader import build_maintenance_card
-from scripts.qqbot_client import send_qq_cards
 from scripts.fetch_server_maintenance import BEIJING, FEEDS, fetch_feed, parse_duration, parse_start
 
 STATE = ROOT / "data" / "hourly_x_maintenance_state.json"
@@ -62,7 +61,8 @@ def main() -> None:
     )
     bot = HeychatBot(token) if blackbox_enabled else None
     if not blackbox_enabled:
-        log.info("黑盒 Bot 未配置有效凭据或订阅频道，本轮仅尝试 QQ 推送")
+        log.warning("黑盒 Bot 未配置有效凭据或订阅频道，本轮只检查公告，不发送消息")
+
     now = datetime.now(timezone.utc)
     # 按北京时间每小时 :05 对齐抓取窗口；工作流启动延迟不会改变起点。
     now_beijing = now.astimezone(BEIJING)
@@ -70,9 +70,9 @@ def main() -> None:
     if now_beijing < window_start:
         window_start -= timedelta(hours=1)
     log.info("本轮推文抓取窗口（北京时间）：%s 至 %s", window_start.isoformat(), now_beijing.isoformat())
+
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
-    sent_qq = set(state.get("sent_qq_post_keys", []))
     posts = []
     errors = []
 
@@ -95,7 +95,6 @@ def main() -> None:
 
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
     sent_keys = list(state.get("sent_post_keys", []))
-    sent_qq_keys = list(state.get("sent_qq_post_keys", []))
     sent_count = 0
     failures = 0
 
@@ -110,16 +109,15 @@ def main() -> None:
             continue
 
         post_key = key_for(post)
-        if post_key in sent and post_key in sent_qq:
+        if post_key in sent:
             continue
 
-        posted_beijing = posted
-        start_at, source_zone = parse_start(post.get("text", ""), posted_beijing)
+        start_at, source_zone = parse_start(post.get("text", ""), posted)
         duration = parse_duration(post.get("text", ""))
         end_ts = int(start_at.timestamp() + duration) if start_at and duration is not None else None
         maintenance = {
             "source_account": "@TheDivisionGame",
-            "post_date_beijing": posted_beijing.strftime("%Y-%m-%d %H:%M:%S"),
+            "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
             "post_timestamp": int(posted.timestamp()),
             "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M") if start_at else None,
             "maintenance_start_timestamp": int(start_at.timestamp()) if start_at else None,
@@ -135,47 +133,35 @@ def main() -> None:
         card = build_maintenance_card(maintenance, int(now.timestamp()))
         message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
 
-        delivered = False
-        if bot is not None and post_key not in sent:
-            try:
-                bot.send_card(room_id, channel_info, message)
-                sent.add(post_key)
-                sent_keys.append(post_key)
-                delivered = True
-                log.info("维护公告已发送到黑盒 Bot：%s", post.get("url", ""))
-            except Exception:
-                failures += 1
-                log.exception("黑盒 Bot 维护公告推送失败：%s", post.get("url", ""))
+        if bot is None:
+            continue
 
-        if post_key not in sent_qq:
-            try:
-                qq_count = send_qq_cards(json.dumps({"data": [card]}, ensure_ascii=False), label="服务器维护公告")
-                if qq_count:
-                    sent_qq.add(post_key)
-                    sent_qq_keys.append(post_key)
-                    delivered = True
-            except Exception:
-                failures += 1
-                log.exception("QQ 群维护公告推送失败：%s", post.get("url", ""))
-
-        if delivered:
+        try:
+            bot.send_card(room_id, channel_info, message)
+            sent.add(post_key)
+            sent_keys.append(post_key)
             sent_count += 1
             log.info(
-                "维护公告处理完成：posted=%s start=%s duration=%s end=%s url=%s",
-                maintenance["post_date_beijing"], maintenance["maintenance_start_beijing"],
-                maintenance["duration_text"], maintenance["maintenance_end_beijing"], maintenance["post_url"],
+                "维护公告已发送到黑盒 Bot：posted=%s start=%s duration=%s end=%s url=%s",
+                maintenance["post_date_beijing"],
+                maintenance["maintenance_start_beijing"],
+                maintenance["duration_text"],
+                maintenance["maintenance_end_beijing"],
+                maintenance["post_url"],
             )
+        except Exception:
+            failures += 1
+            log.exception("黑盒 Bot 维护公告推送失败：%s", post.get("url", ""))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({
         "sent_post_keys": sent_keys[-MAX_KEYS:],
-        "sent_qq_post_keys": sent_qq_keys[-MAX_KEYS:],
         "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     log.info("本轮检查完成：发送 %d 条，失败 %d 条", sent_count, failures)
     if failures:
-        raise RuntimeError(f"有 {failures} 条维护公告推送失败")
+        raise RuntimeError(f"有 {failures} 条黑盒 Bot 维护公告推送失败")
 
 
 if __name__ == "__main__":
