@@ -195,7 +195,6 @@ def build_vendor_card(payload: dict, icons: dict) -> dict:
 
     modules = [
         {"type": "header", "content": {"type": "plain-text", "text": "🧰 SHD  |  原型贮藏箱"}},
-        {"type": "section", "paragraph": [{"type": "markdown", "text": f"📅 **情报日期：** {clean_text(snapshot_date or '日期未知')}"}]},
     ]
 
     if today_vendor:
