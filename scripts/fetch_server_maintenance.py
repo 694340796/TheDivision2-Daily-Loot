@@ -19,8 +19,16 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "server_maintenance.json"
 BEIJING = ZoneInfo("Asia/Shanghai")
 PROFILE = "TheDivisionGame"
+# X/Nitter 镜像经常停服或限流；优先尝试 RSSHub 公共实例，旧镜像仅作末级回退。
+# 可通过 X_PROFILE_FEED_URL 自定义优先数据源。
 FEEDS = [
     os.getenv("X_PROFILE_FEED_URL", "").strip(),
+    f"https://rsshub.app/twitter/user/{PROFILE}",
+    f"https://rsshub.rssforever.com/twitter/user/{PROFILE}",
+    f"https://rsshub.stsecurity.moe/twitter/user/{PROFILE}",
+    f"https://rsshub.xqmmcqs.com/twitter/user/{PROFILE}",
+    f"https://rsshub.isrss.com/twitter/user/{PROFILE}",
+    f"https://hub.slarker.me/twitter/user/{PROFILE}",
     f"https://twiiit.com/{PROFILE}/rss",
     f"https://nitter.mie.foundation/{PROFILE}/rss",
     f"https://nitter.mizuki.st/{PROFILE}/rss",
