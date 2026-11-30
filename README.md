@@ -108,7 +108,7 @@ QQ 推送使用 GitHub Actions 短时任务直接调用 QQ 官方 HTTP API，不
 
 ### 重要的平台限制
 
-QQ 官方群聊发送接口要求使用 Group OpenID。没有有效用户消息或事件上下文的定时发送属于主动消息；如果机器人账号未获得 QQ 平台允许的群聊主动推送权限，接口会返回 `40034105`（主动消息失败，无权限）。GitHub Secrets、代码或工作流无法自行开通该权限。
+QQ 官方群聊发送接口要求使用 Group OpenID。没有有效用户消息或事件上下文的定时发送属于主动消息。**QQ 官方当前发送消息文档顶部明确提示：主动推送能力自 2025 年 4 月 21 日起不再提供，调用相关接口会收到错误。** 实际运行时可能返回 `40034105`（主动消息失败，无权限）。GitHub Secrets、代码或工作流无法自行开通该权限；本仓库已接入接口，但能否成功必须以目标机器人实际调用结果为准。
 
 官方接口说明：<https://github.com/tencent-connect/bot-docs/blob/main/docs/develop/api-v2/server-inter/message/send-receive/send.md>
 
