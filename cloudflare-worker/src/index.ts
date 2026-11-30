@@ -184,7 +184,7 @@ const DASHBOARD_HTML = String.raw`<!doctype html>
       const now=new Date();
       document.getElementById("clock").textContent=timeFmt.format(now);
       document.getElementById("date").textContent=fmt.format(now);
-      document.getElementById("fetch-count").textContent=countdown(nextRun(16,1));
+      document.getElementById("fetch-count").textContent=countdown(nextRun(16,0));
       document.getElementById("xmaint-count").textContent=countdown(nextHourlyRun(5));
     }
 
