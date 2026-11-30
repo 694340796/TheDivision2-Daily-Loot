@@ -48,10 +48,10 @@ def get_access_token() -> str:
     return token
 
 def _plain_text(markdown: str) -> str:
-    text = markdown.replace("\\r", "")
-    text = re.sub(r"!?\\[([^\\]]*)\\]\\([^)]*\\)", r"\\1", text)
-    text = re.sub(r"\\*\\*(.*?)\\*\\*", r"\\1", text, flags=re.S)
-    text = re.sub(r"(?<!\\*)\\*(?!\\*)(.*?)\\*(?!\\*)", r"\\1", text, flags=re.S)
+    text = markdown.replace("\r", "")
+    text = re.sub(r"!?\\[([^\\]]*)\\]\\([^)]*\\)", r"\1", text)
+    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text, flags=re.S)
+    text = re.sub(r"(?<!\*)\*(?!\*)(.*?)\*(?!\*)", r"\1", text, flags=re.S)
     return text.strip()
 
 def card_to_text(card: dict[str, Any]) -> str:
@@ -68,9 +68,9 @@ def card_to_text(card: dict[str, Any]) -> str:
                 clean = _plain_text(str(paragraph["text"]))
                 if clean:
                     lines.append(clean)
-    output = "\\n".join(line for line in lines if line).strip()
+    output = "\n".join(line for line in lines if line).strip()
     if len(output) > 3800:
-        output = output[:3780].rstrip() + "\\n……（内容过长，已截断）"
+        output = output[:3780].rstrip() + "\n……（内容过长，已截断）"
     return output
 
 def send_group_text(token: str, group_openid: str, content: str) -> dict[str, Any]:
