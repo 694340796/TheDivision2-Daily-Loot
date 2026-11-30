@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 
 from blackbox_bot.heychat_client import HeychatBot
 from blackbox_bot.loot_reader import build_maintenance_card
+from scripts.qqbot_client import send_qq_cards
 from scripts.fetch_server_maintenance import BEIJING, FEEDS, fetch_feed, parse_duration, parse_start
 
 STATE = ROOT / "data" / "hourly_x_maintenance_state.json"
@@ -136,6 +137,10 @@ def main() -> None:
 
         try:
             bot.send_card(room_id, channel_info, message)
+            try:
+                send_qq_cards(json.dumps({"data": [card]}, ensure_ascii=False), label="服务器维护公告")
+            except Exception:
+                log.exception("QQ 群维护公告推送失败；黑盒 Bot 已独立发送")
             sent.add(post_key)
             sent_keys.append(post_key)
             sent_count += 1
