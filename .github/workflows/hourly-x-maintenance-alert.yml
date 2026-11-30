@@ -30,6 +30,9 @@ jobs:
         run: python -u scripts/check_hourly_x_maintenance.py
         env:
           HEYCHAT_BOT_TOKEN: ${{ secrets.HEYCHAT_BOT_TOKEN }}
+          QQ_BOT_APP_ID: ${{ secrets.QQ_BOT_APP_ID }}
+          QQ_BOT_APP_SECRET: ${{ secrets.QQ_BOT_APP_SECRET }}
+          QQ_GROUP_OPENID: ${{ secrets.QQ_GROUP_OPENID }}
           PYTHONUNBUFFERED: "1"
           TZ: Asia/Shanghai
 
