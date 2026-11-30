@@ -6,8 +6,8 @@
 
 仓库根目录已提供 Cloudflare Workers Builds 可识别的配置文件：
 
-- `wrangler.jsonc)：Worker 名称、入口文件和 Cron 配置。
-- `package.json)：Wrangler 依赖及部署脚本。
+- `wrangler.jsonc`：Worker 名称、入口文件和 Cron 配置。
+- `package.json`：Wrangler 依赖及部署脚本。
 - Worker 源码：`cloudflare-worker/src/index.ts`。
 
 在 Cloudflare Dashboard 创建 Worker 并连接本 GitHub 仓库时，使用以下构建设置：
@@ -33,10 +33,12 @@
 
 `wrangler.jsonc` 已配置：
 
-- `1 8 * * *`：UTC 08:01，即北京时间每天 16:01，触发 `Daily Loot Fetch`。
-- `2 8 * * *`：UTC 08:02，即北京时间每天 16:02，触发 `Daily Loot Push`。
+- `* * * * *`：每分钟检查一次，由 Worker 根据 `Asia/Shanghai` 时区判断任务。
+- 每天北京时间 **16:00**：触发 `Daily Loot Fetch`。
+- 每小时北京时间 **:05**：触发 `Hourly X Maintenance Alert`，检查官方 X 维护公告并尝试推送到黑盒 Bot。
+- `Daily Loot Push` 不由 Worker 定时触发；它在 `Daily Loot Fetch` 成功结束后自动启动，等待 5 秒再读取最新数据并推送。
 
-Push 工作流会等待当天 Fetch 成功完成，再 checkout 最新数据并发送订阅消息。Cron 使用 UTC，Cloudflare 触发时间可能有少量延迟，不保证秒级准点。
+Cloudflare Cron 使用 UTC 运行，每分钟检查一次北京时间。GitHub Actions 的实际启动时间可能有少量延迟。
 
 ### 本地开发（可选）
 
