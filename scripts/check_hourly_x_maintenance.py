@@ -89,8 +89,12 @@ def main() -> None:
 
     if not posts:
         if errors:
-            raise RuntimeError("所有 X RSS 镜像均读取失败：" + " | ".join(errors))
-        log.info("没有发现维护关键词推文")
+            # X 的公开 RSS/Nitter 镜像可能临时限流、停服或返回非 XML。
+            # 本轮没有可靠数据时不发送、不更新去重记录，也不让定时工作流变红；
+            # 下一轮 :05 会重新尝试，历史维护公告数据保持不变。
+            log.warning("本轮所有 X RSS 来源均不可用，跳过本轮检查；下一轮将重试。详情：%s", " | ".join(errors))
+            return
+        log.info("本轮 RSS 来源可访问，但没有发现维护关键词推文")
         return
 
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
