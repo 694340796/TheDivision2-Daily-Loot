@@ -54,17 +54,15 @@ def format_duration(seconds: int | None) -> str:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     token = os.getenv("HEYCHAT_BOT_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("缺少 GitHub Secret：HEYCHAT_BOT_TOKEN")
-
     subscription = load_json(SUBSCRIPTION, {})
     room_id = str(subscription.get("room_id") or "").strip()
     channel_info = subscription.get("channel_info")
-    if not room_id or not isinstance(channel_info, dict) or not channel_info.get("channel_id"):
-        log.info("尚未配置有效黑盒订阅频道，跳过推送")
-        return
-
-    bot = HeychatBot(token)
+    blackbox_enabled = bool(
+        token and room_id and isinstance(channel_info, dict) and channel_info.get("channel_id")
+    )
+    bot = HeychatBot(token) if blackbox_enabled else None
+    if not blackbox_enabled:
+        log.info("黑盒 Bot 未配置有效凭据或订阅频道，本轮仅尝试 QQ 推送")
     now = datetime.now(timezone.utc)
     # 按北京时间每小时 :05 对齐抓取窗口；工作流启动延迟不会改变起点。
     now_beijing = now.astimezone(BEIJING)
@@ -74,6 +72,7 @@ def main() -> None:
     log.info("本轮推文抓取窗口（北京时间）：%s 至 %s", window_start.isoformat(), now_beijing.isoformat())
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
+    sent_qq = set(state.get("sent_qq_post_keys", []))
     posts = []
     errors = []
 
@@ -96,6 +95,7 @@ def main() -> None:
 
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
     sent_keys = list(state.get("sent_post_keys", []))
+    sent_qq_keys = list(state.get("sent_qq_post_keys", []))
     sent_count = 0
     failures = 0
 
@@ -110,7 +110,7 @@ def main() -> None:
             continue
 
         post_key = key_for(post)
-        if post_key in sent:
+        if post_key in sent and post_key in sent_qq:
             continue
 
         posted_beijing = posted
@@ -135,27 +135,41 @@ def main() -> None:
         card = build_maintenance_card(maintenance, int(now.timestamp()))
         message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
 
-        try:
-            bot.send_card(room_id, channel_info, message)
+        delivered = False
+        if bot is not None and post_key not in sent:
             try:
-                send_qq_cards(json.dumps({"data": [card]}, ensure_ascii=False), label="服务器维护公告")
+                bot.send_card(room_id, channel_info, message)
+                sent.add(post_key)
+                sent_keys.append(post_key)
+                delivered = True
+                log.info("维护公告已发送到黑盒 Bot：%s", post.get("url", ""))
             except Exception:
-                log.exception("QQ 群维护公告推送失败；黑盒 Bot 已独立发送")
-            sent.add(post_key)
-            sent_keys.append(post_key)
+                failures += 1
+                log.exception("黑盒 Bot 维护公告推送失败：%s", post.get("url", ""))
+
+        if post_key not in sent_qq:
+            try:
+                qq_count = send_qq_cards(json.dumps({"data": [card]}, ensure_ascii=False), label="服务器维护公告")
+                if qq_count:
+                    sent_qq.add(post_key)
+                    sent_qq_keys.append(post_key)
+                    delivered = True
+            except Exception:
+                failures += 1
+                log.exception("QQ 群维护公告推送失败：%s", post.get("url", ""))
+
+        if delivered:
             sent_count += 1
             log.info(
-                "已推送维护公告：posted=%s start=%s duration=%s end=%s url=%s",
+                "维护公告处理完成：posted=%s start=%s duration=%s end=%s url=%s",
                 maintenance["post_date_beijing"], maintenance["maintenance_start_beijing"],
                 maintenance["duration_text"], maintenance["maintenance_end_beijing"], maintenance["post_url"],
             )
-        except Exception:
-            failures += 1
-            log.exception("推送维护公告失败：%s", post.get("url", ""))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({
         "sent_post_keys": sent_keys[-MAX_KEYS:],
+        "sent_qq_post_keys": sent_qq_keys[-MAX_KEYS:],
         "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
