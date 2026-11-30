@@ -49,7 +49,7 @@ def get_access_token() -> str:
 
 def _plain_text(markdown: str) -> str:
     text = markdown.replace("\r", "")
-    text = re.sub(r"!?\\[([^\\]]*)\\]\\([^)]*\\)", r"\1", text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"\*\*(.*?)\*\*", r"\1", text, flags=re.S)
     text = re.sub(r"(?<!\*)\*(?!\*)(.*?)\*(?!\*)", r"\1", text, flags=re.S)
     return text.strip()
