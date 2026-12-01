@@ -84,12 +84,12 @@ def parse_post_date(value: str) -> datetime | None:
 def parse_duration(text: str) -> int | None:
     """解析公告中的维护时长，支持小时、分钟及组合；不把开始倒计时误判成维护时长。"""
     text = re.sub(
-        r"\\b(?:in|after)\\s+(?:(?:\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?|h)\\s*)?"
-        r"(?:\\d+(?:\\.\\d+)?\\s*(?:minutes?|mins?|min|m))\\b",
+        r"\b(?:in|after)\s+(?:(?:\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*)?"
+        r"(?:\d+(?:\.\d+)?\s*(?:minutes?|mins?|min|m))\b",
         " ", text, flags=re.I
     )
-    text = re.sub(r"\\b(?:in|after)\\s+\\d+(?:\\.\\d+)?\\s*(?:hours?|hrs?|h)\\b", " ", text, flags=re.I)
-    text = re.sub(r"\\bin\\s+half\\s+an?\\s+hour\\b", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:in|after)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|h)\b", " ", text, flags=re.I)
+    text = re.sub(r"\bin\s+half\s+an?\s+hour\b", " ", text, flags=re.I)
     hour_unit = r"(?:hours?|hrs?|h)"
     minute_unit = r"(?:minutes?|mins?|m)"
     labeled = re.search(
@@ -122,7 +122,7 @@ def parse_duration(text: str) -> int | None:
 def parse_start(text: str, posted_at: datetime | None) -> tuple[datetime | None, str | None]:
     """解析绝对维护时间，也解析公告发布后 N 分钟/小时开始的相对时间。"""
     if posted_at is not None:
-        if re.search(r"\\b(?:in|after)\\s+half\\s+an?\\s+hour\\b", text, re.I):
+        if re.search(r"\b(?:in|after)\s+half\s+an?\s+hour\b", text, re.I):
             return posted_at + timedelta(minutes=30), "相对公告发布时间"
         relative = re.search(
             r"\b(?:in|after)\s+"
