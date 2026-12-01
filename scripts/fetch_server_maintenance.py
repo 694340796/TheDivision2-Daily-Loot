@@ -82,7 +82,14 @@ def parse_post_date(value: str) -> datetime | None:
 
 
 def parse_duration(text: str) -> int | None:
-    """解析公告中的维护时长，支持小时、分钟及组合。"""
+    """解析公告中的维护时长，支持小时、分钟及组合；不把开始倒计时误判成维护时长。"""
+    text = re.sub(
+        r"\\b(?:in|after)\\s+(?:(?:\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?|h)\\s*)?"
+        r"(?:\\d+(?:\\.\\d+)?\\s*(?:minutes?|mins?|min|m))\\b",
+        " ", text, flags=re.I
+    )
+    text = re.sub(r"\\b(?:in|after)\\s+\\d+(?:\\.\\d+)?\\s*(?:hours?|hrs?|h)\\b", " ", text, flags=re.I)
+    text = re.sub(r"\\bin\\s+half\\s+an?\\s+hour\\b", " ", text, flags=re.I)
     hour_unit = r"(?:hours?|hrs?|h)"
     minute_unit = r"(?:minutes?|mins?|m)"
     labeled = re.search(
@@ -115,6 +122,8 @@ def parse_duration(text: str) -> int | None:
 def parse_start(text: str, posted_at: datetime | None) -> tuple[datetime | None, str | None]:
     """解析绝对维护时间，也解析公告发布后 N 分钟/小时开始的相对时间。"""
     if posted_at is not None:
+        if re.search(r"\\b(?:in|after)\\s+half\\s+an?\\s+hour\\b", text, re.I):
+            return posted_at + timedelta(minutes=30), "相对公告发布时间"
         relative = re.search(
             r"\b(?:in|after)\s+"
             r"(?:(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*)?"
@@ -273,7 +282,6 @@ def main() -> None:
             if fresh:
                 all_posts.extend(fresh)
                 log.info("从 %s 获取到 %d 条最近 5 天内的维护动态", feed, len(fresh))
-                break
             log.info("来源可访问，但没有最近 5 天内的维护公告：%s", feed)
         except Exception as exc:
             errors.append(f"{feed}: {exc}")
@@ -282,6 +290,13 @@ def main() -> None:
     if not any_feed_reachable:
         log.warning("所有 X RSS 来源均不可用，保留现有文件；卡片端会自动屏蔽过期公告。%s", " | ".join(errors))
         return
+
+    # 不同 RSS 镜像可能重复返回同一条推文，按 URL 去重后再选最新公告。
+    unique_posts = {}
+    for item in all_posts:
+        identity = item.get("url") or f"{item.get('posted_at')}|{item.get('text', '')}"
+        unique_posts[identity] = item
+    all_posts = list(unique_posts.values())
 
     fetched_at = now.isoformat(timespec="seconds")
     if not all_posts:
