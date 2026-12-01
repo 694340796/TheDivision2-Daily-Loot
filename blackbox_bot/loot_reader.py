@@ -91,8 +91,8 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
     # 即使仓库里残留旧 JSON，也必须先校验公告发布时间，不能用历史公告判断今天的服务器状态。
     if not is_recent_maintenance(maintenance, now_ts):
         modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": (
-            "⚪ **当前状态：暂无可确认的维护安排**\n\n"
-            "最近 5 天内未获取到有效的维护公告，暂不判断服务器状态。"
+            "🟢 **当前状态：无维护，服务器正常**\n\n"
+            "最近 5 天内没有有效的官方维护公告，当前按无维护状态显示。"
         )}]})
         return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
