@@ -1,7 +1,7 @@
 {
-  "snapshot_date": "2026-11-30",
+  "snapshot_date": "2026-12-01",
   "reset_hour_utc": 8,
-  "current_playlist": 9,
+  "current_playlist": 3,
   "labels_en": {
     "专注连队": "Concentrated Company",
     "闪亮猴子装备": "Shiny Monkey Gear",
@@ -82,7 +82,8 @@
     "技能插件": "Skill Mods",
     "突击步枪": "Assault Rifle",
     "步枪": "Rifle",
-    "轻机枪": "LMG"
+    "轻机枪": "LMG",
+    "战地将军": "Field General"
   },
   "icons": {
     "5.11 Tactical": "brand17.png",
@@ -166,9 +167,42 @@
   },
   "current": [
     {
-      "mission_code": "PEN",
-      "mission": "五角大楼",
-      "mission_en": "The Pentagon",
+      "mission_code": "WST",
+      "mission": "华尔街",
+      "mission_en": "Wall Street",
+      "loot": "市区前哨",
+      "loot_en": "Urban Lookout",
+      "category": "品牌套装",
+      "loot_code": "g1",
+      "loot_uid": "B00501356852C85B00068AD778D3205A",
+      "loot_mitem": "gearbrand_g1.mgearbrand"
+    },
+    {
+      "mission_code": "RI",
+      "mission": "罗斯福岛",
+      "mission_en": "Roosevelt Island",
+      "loot": "电力",
+      "loot_en": "Electrique",
+      "category": "品牌套装",
+      "loot_code": "Z",
+      "loot_uid": "F58BDD56641C52AC00036E92BD2C2B57",
+      "loot_mitem": "gearbrand_z.mgearbrand"
+    },
+    {
+      "mission_code": "DCD",
+      "mission": "DCD 总部",
+      "mission_en": "DCD Headquarters",
+      "loot": "“本影”倡议",
+      "loot_en": "Umbra Initiative",
+      "category": "装备组",
+      "loot_code": "set_o",
+      "loot_uid": "F58BDD5662D1544E00036A0AE1926AE5",
+      "loot_mitem": "gearbrand_set 0.mgearbrand"
+    },
+    {
+      "mission_code": "ASM",
+      "mission": "航空航天博物馆",
+      "mission_en": "Air & Space Museum",
       "loot": "政令进行式",
       "loot_en": "Ongoing Directive",
       "category": "装备组",
@@ -177,46 +211,15 @@
       "loot_mitem": "gearbrand_set_a.mgearbrand"
     },
     {
-      "mission_code": "DARPA",
-      "mission": "国防高等研究计划署实验室",
-      "mission_en": "DARPA Research Labs",
-      "loot": "固线链接",
-      "loot_en": "Hard Wired",
-      "category": "装备组",
-      "loot_code": "set_c",
-      "loot_uid": "4CDCE5B25BC1F35E0002EFFCD69528EA",
-      "loot_mitem": "gearbrand_set_c.mgearbrand"
-    },
-    {
       "mission_code": "DUA",
       "mission": "区域联盟体育馆",
       "mission_en": "District Union Arena",
-      "loot": "捷克出产自律组织",
-      "loot_en": "Česká Výroba s.r.o.",
-      "category": "品牌套装",
-      "loot_code": "l",
-      "loot_uid": "5D4179F159C39AAB000038383D3486D8",
-      "loot_mitem": "gearbrand_l.mgearbrand",
-      "loot_alias": "Ceska Vyroba S.R.O."
-    },
-    {
-      "mission_code": "RI",
-      "mission": "罗斯福岛",
-      "mission_en": "Roosevelt Island",
-      "loot": "毒蜥守卫队",
-      "loot_en": "Gila Guard",
-      "category": "品牌套装",
-      "loot_code": "b",
-      "loot_uid": "5D4179F159C3996000003766A8D2AC27",
-      "loot_mitem": "gearbrand_b.mgearbrand"
-    },
-    {
-      "mission_code": "SAHQ",
-      "mission": "航天局总部",
-      "mission_en": "Space Administration HQ",
-      "loot": "面具",
-      "loot_en": "Mask",
-      "category": "装备部位"
+      "loot": "战地将军",
+      "loot_en": "Field General",
+      "category": "装备组",
+      "loot_code": "set_d1",
+      "loot_uid": "B00501356AE852960003865B805E3500",
+      "loot_mitem": "gearbrand_set_d1.mgearbrand"
     }
   ],
   "playlists": [
@@ -586,9 +589,54 @@
       "playlist": 9,
       "start": "2026-11-30",
       "end": "2026-11-30"
+    },
+    {
+      "playlist": 3,
+      "start": "2026-12-01",
+      "end": "2026-12-01"
     }
   ],
   "history": [
+    [
+      "2026-12-01",
+      3,
+      "WST",
+      "华尔街",
+      "市区前哨",
+      "品牌套装"
+    ],
+    [
+      "2026-12-01",
+      3,
+      "RI",
+      "罗斯福岛",
+      "电力",
+      "品牌套装"
+    ],
+    [
+      "2026-12-01",
+      3,
+      "DCD",
+      "DCD 总部",
+      "“本影”倡议",
+      "装备组"
+    ],
+    [
+      "2026-12-01",
+      3,
+      "ASM",
+      "航空航天博物馆",
+      "政令进行式",
+      "装备组"
+    ],
+    [
+      "2026-12-01",
+      3,
+      "DUA",
+      "区域联盟体育馆",
+      "战地将军",
+      "装备组"
+    ],
     [
       "2026-11-30",
       9,
@@ -7712,6 +7760,16 @@
   ],
   "vendor": [
     [
+      "2026-12-01",
+      "武器箱",
+      "突击步枪"
+    ],
+    [
+      "2026-12-01",
+      "装备箱",
+      "护膝"
+    ],
+    [
       "2026-11-30",
       "武器箱",
       "步枪"
@@ -10331,13 +10389,19 @@
       "updated_at": "2026-11-30 10:57",
       "playlist": 9,
       "source_updated_at": "2026-11-30 09:00"
+    },
+    "2026-12-01": {
+      "source": "prototrack",
+      "updated_at": "2026-12-01 08:01",
+      "playlist": 3,
+      "source_updated_at": "2026-12-01 09:01"
     }
   },
   "meta": {
-    "last_sync": "2026-11-30 10:57",
-    "source_updated_at": "2026-11-30 09:00",
-    "prototrack_date": "2026-11-30",
-    "prototrack_updated_at": "2026-11-30 09:00"
+    "last_sync": "2026-12-01 08:01",
+    "source_updated_at": "2026-12-01 09:01",
+    "prototrack_date": "2026-12-01",
+    "prototrack_updated_at": "2026-12-01 09:01"
   },
   "loot_canonical": {
     "真实爱国者": {
@@ -10724,8 +10788,15 @@
       "code": "l",
       "uid": "5D4179F159C39AAB000038383D3486D8",
       "mitem": "gearbrand_l.mgearbrand"
+    },
+    "战地将军": {
+      "zh": "战地将军",
+      "en": "Field General",
+      "code": "set_d1",
+      "uid": "B00501356AE852960003865B805E3500",
+      "mitem": "gearbrand_set_d1.mgearbrand"
     }
   },
-  "_github_fetched_at": "2026-12-01T16:01:05+08:00",
+  "_github_fetched_at": "2026-12-01T19:29:26+08:00",
   "_github_source_url": "https://agenthub.fans/assets/loot/target_loot.json"
 }
