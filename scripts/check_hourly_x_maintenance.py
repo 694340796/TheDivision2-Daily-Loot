@@ -82,9 +82,8 @@ def main() -> None:
                     continue
                 fresh.append(post)
             if fresh:
-                posts = fresh
-                log.info("读取到 %d 条最近 5 天内的维护动态，来源：%s", len(posts), feed)
-                break
+                posts.extend(fresh)
+                log.info("从 %s 读取到 %d 条最近 5 天内的维护动态", feed, len(fresh))
         except Exception as exc:
             errors.append(f"{feed}: {exc}")
             log.warning("RSS 镜像读取失败：%s：%s", feed, exc)
@@ -95,6 +94,12 @@ def main() -> None:
     if not posts:
         log.info("RSS 可访问，但最近 5 天没有维护公告。")
         return
+
+    unique_posts = {}
+    for item in posts:
+        identity = item.get("url") or f"{item.get('posted_at')}|{item.get('text', '')}"
+        unique_posts[identity] = item
+    posts = list(unique_posts.values())
 
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
     sent_keys = list(state.get("sent_post_keys", []))
