@@ -13,6 +13,8 @@ DATA_PATH = PROJECT_ROOT / "全境封锁2恶化掉落" / "每日掉落.json"
 MAINTENANCE_PATH = PROJECT_ROOT / "data" / "server_maintenance.json"
 ICON_BASE_URL = "https://agenthub.fans/assets/db/img/"
 BEIJING = ZoneInfo("Asia/Shanghai")
+MAINTENANCE_MAX_AGE_SECONDS = 5 * 24 * 60 * 60
+MAINTENANCE_FUTURE_SKEW_SECONDS = 10 * 60
 
 
 def locate_records(payload: dict) -> list[dict]:
@@ -72,62 +74,79 @@ def load_maintenance() -> dict:
         return {}
 
 
+def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
+    """旧公告、缺少发布时间或明显来自未来的数据一律不作为当前状态。"""
+    timestamp = maintenance.get("post_timestamp")
+    if not isinstance(timestamp, (int, float)):
+        return False
+    age = now_ts - int(timestamp)
+    return -MAINTENANCE_FUTURE_SKEW_SECONDS <= age <= MAINTENANCE_MAX_AGE_SECONDS
+
+
 def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
     modules = [
         {"type": "header", "content": {"type": "plain-text", "text": "🛠️ SHD  |  服务器维护"}},
     ]
+
+    # 即使仓库里残留旧 JSON，也必须先校验公告发布时间，不能用历史公告判断今天的服务器状态。
+    if not is_recent_maintenance(maintenance, now_ts):
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": (
+            "⚪ **当前状态：暂无可确认的维护安排**\n\n"
+            "最近 5 天内未获取到有效的维护公告，暂不判断服务器状态。"
+        )}]})
+        return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
+
     start_ts = maintenance.get("maintenance_start_timestamp")
     end_ts = maintenance.get("countdown_end_time")
     duration = maintenance.get("duration_text") or "未知"
     post_date = maintenance.get("post_date_beijing") or "未知"
     start_text = maintenance.get("maintenance_start_beijing") or "未公布"
     end_text = maintenance.get("maintenance_end_beijing")
-    if not end_text and isinstance(start_ts, int) and isinstance(end_ts, int) and end_ts > start_ts:
-        end_text = datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M")
 
-    # 只有明确存在且已过期的结束时间，才显示无维护。
-    if isinstance(end_ts, int) and end_ts <= now_ts:
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "🟢 **当前状态：无维护**"}]})
-    elif isinstance(start_ts, int):
-        if start_ts > now_ts:
-            status = "🟠 **当前状态：即将维护**"
-            details = (
-                f"{status}\n\n"
-                f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
-                f"⏰ **预计维护开始：** {start_text}（北京时间）\n\n"
-                + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
-                + f"⌛ **预计维护时长：** {duration}"
-            )
-            modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
-            modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离维护开始**"}]})
-            modules.append({"type": "countdown", "mode": "default", "end_time": start_ts})
-        else:
-            status = "🔴 **当前状态：维护进行中**"
-            details = (
-                f"{status}\n\n"
-                f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
-                f"⏰ **维护开始时间：** {start_text}（北京时间）\n\n"
-                + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
-                + f"⌛ **预计维护时长：** {duration}"
-            )
-            modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
-
-        # 只有推文明确提供维护时长并计算出结束时间，才展示结束倒计时。
-        if isinstance(end_ts, int) and end_ts > now_ts:
-            modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
-            modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
-    else:
+    if not isinstance(start_ts, (int, float)):
         modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": (
             "⚪ **当前状态：暂无可确认的维护安排**\n\n"
-            "尚未获取到有效的维护开始时间，暂不判断服务器状态。"
+            "已获取到近期维护相关公告，但未能解析出有效的维护开始时间，暂不判断服务器状态。"
         )}]})
+        return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
-    return {
-        "type": "card",
-        "border_color": "#F36B21",
-        "size": "medium",
-        "modules": modules,
-    }
+    start_ts = int(start_ts)
+    if isinstance(end_ts, (int, float)):
+        end_ts = int(end_ts)
+        if end_ts <= start_ts:
+            end_ts = None
+    else:
+        end_ts = None
+
+    if end_ts is not None and end_ts <= now_ts:
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "🟢 **当前状态：无维护**"}]})
+    elif start_ts > now_ts:
+        details = (
+            "🟠 **当前状态：即将维护**\n\n"
+            f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
+            f"⏰ **预计维护开始：** {start_text}（北京时间）\n\n"
+            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
+            + f"⌛ **预计维护时长：** {duration}"
+        )
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离维护开始**"}]})
+        modules.append({"type": "countdown", "mode": "default", "end_time": start_ts})
+    else:
+        details = (
+            "🔴 **当前状态：维护进行中**\n\n"
+            f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
+            f"⏰ **维护开始时间：** {start_text}（北京时间）\n\n"
+            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
+            + f"⌛ **预计维护时长：** {duration}"
+        )
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
+
+    if end_ts is not None and end_ts > now_ts:
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
+        modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
+
+    return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
+
 
 def build_loot_card(payload: dict, rows: list[dict], icons: dict, subscription: bool) -> dict:
     summary = [
@@ -167,12 +186,7 @@ def build_loot_card(payload: dict, rows: list[dict], icons: dict, subscription: 
         else:
             modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": detail}]})
 
-    return {
-        "type": "card",
-        "border_color": "#F36B21",
-        "size": "medium",
-        "modules": modules,
-    }
+    return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
 def build_vendor_card(payload: dict, icons: dict) -> dict:
@@ -196,7 +210,6 @@ def build_vendor_card(payload: dict, icons: dict) -> dict:
     modules = [
         {"type": "header", "content": {"type": "plain-text", "text": "🧰 SHD  |  原型贮藏箱"}},
     ]
-
     if today_vendor:
         for crate_name, item_name in today_vendor:
             detail = f"📦 **{crate_name}：** {item_name}"
@@ -212,21 +225,13 @@ def build_vendor_card(payload: dict, icons: dict) -> dict:
             else:
                 modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": detail}]})
     else:
-        modules.append({
-            "type": "section",
-            "paragraph": [{"type": "markdown", "text": "今日暂无原型贮藏箱数据。"}],
-        })
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "今日暂无原型贮藏箱数据。"}]})
 
-    return {
-        "type": "card",
-        "border_color": "#F36B21",
-        "size": "medium",
-        "modules": modules,
-    }
+    return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
 def build_card_json(subscription: bool = False) -> str:
-    """生成黑盒 msg_type 20 原生卡片；服务器维护、每日掉落和原型贮藏箱拆成三个独立卡片分栏展示。"""
+    """生成黑盒 msg_type 20 原生卡片；维护、每日掉落和原型贮藏箱分开展示。"""
     if not DATA_PATH.is_file():
         raise FileNotFoundError(f"每日掉落文件不存在：{DATA_PATH}")
     payload = json.loads(DATA_PATH.read_text(encoding="utf-8-sig"))
@@ -240,8 +245,7 @@ def build_card_json(subscription: bool = False) -> str:
     maintenance_card = build_maintenance_card(maintenance, now_ts)
     loot_card = build_loot_card(payload, rows, icons, subscription)
     vendor_card = build_vendor_card(payload, icons)
-    card = {"data": [maintenance_card, loot_card, vendor_card]}
-    return json.dumps(card, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps({"data": [maintenance_card, loot_card, vendor_card]}, ensure_ascii=False, separators=(",", ":"))
 
 
 def build_markdown(subscription: bool = False) -> str:
