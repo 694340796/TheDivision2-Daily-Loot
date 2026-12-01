@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""从公开 X 镜像 RSS 获取 @TheDivisionGame 最新服务器维护公告。"""
+"""从公开 X 镜像 RSS 获取 @TheDivisionGame 最近的服务器维护公告。"""
 from __future__ import annotations
 
 import html
@@ -9,7 +9,7 @@ import os
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -19,8 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "server_maintenance.json"
 BEIJING = ZoneInfo("Asia/Shanghai")
 PROFILE = "TheDivisionGame"
-# X/Nitter 镜像经常停服或限流；优先尝试 RSSHub 公共实例，旧镜像仅作末级回退。
-# 可通过 X_PROFILE_FEED_URL 自定义优先数据源。
+MAX_POST_AGE = timedelta(days=5)
+MAX_FUTURE_SKEW = timedelta(minutes=10)
+
 FEEDS = [
     os.getenv("X_PROFILE_FEED_URL", "").strip(),
     f"https://rsshub.app/twitter/user/{PROFILE}",
@@ -81,7 +82,7 @@ def parse_post_date(value: str) -> datetime | None:
 
 
 def parse_duration(text: str) -> int | None:
-    """解析公告中的完整维护时长，支持小时+分钟组合。"""
+    """解析公告中的维护时长，支持小时、分钟及组合。"""
     hour_unit = r"(?:hours?|hrs?|h)"
     minute_unit = r"(?:minutes?|mins?|m)"
     labeled = re.search(
@@ -112,6 +113,29 @@ def parse_duration(text: str) -> int | None:
 
 
 def parse_start(text: str, posted_at: datetime | None) -> tuple[datetime | None, str | None]:
+    """解析绝对维护时间，也解析公告发布后 N 分钟/小时开始的相对时间。"""
+    if posted_at is not None:
+        relative = re.search(
+            r"\b(?:in|after)\s+"
+            r"(?:(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*)?"
+            r"(?:(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|min|m))\b",
+            text, re.I
+        )
+        if relative:
+            hours = float(relative.group(1) or 0)
+            minutes = float(relative.group(2) or 0)
+            seconds = int(hours * 3600 + minutes * 60)
+            if seconds > 0:
+                return posted_at + timedelta(seconds=seconds), "相对公告发布时间"
+        relative_hours = re.search(
+            r"\b(?:in|after)\s+(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b",
+            text, re.I
+        )
+        if relative_hours:
+            seconds = int(float(relative_hours.group(1)) * 3600)
+            if seconds > 0:
+                return posted_at + timedelta(seconds=seconds), "相对公告发布时间"
+
     month_pattern = "|".join(MONTHS)
     date_match = re.search(
         rf"\b({month_pattern})\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b",
@@ -153,8 +177,11 @@ def parse_start(text: str, posted_at: datetime | None) -> tuple[datetime | None,
 
 def is_maintenance(text: str) -> bool:
     lower = text.lower()
-    keywords = ("maintenance", "downtime", "servers will be offline", "servers going offline",
-                "server maintenance", "servers are going back offline")
+    keywords = (
+        "maintenance", "downtime", "servers will be offline",
+        "servers going offline", "server maintenance",
+        "servers are going back offline",
+    )
     return any(word in lower for word in keywords)
 
 
@@ -194,63 +221,115 @@ def fetch_feed(url: str) -> list[dict]:
     return posts
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    all_posts = []
-    errors = []
-    for feed in FEEDS:
-        try:
-            found = fetch_feed(feed)
-            if found:
-                all_posts.extend(found)
-                log.info("从公开镜像获取到 %d 条维护相关动态：%s", len(found), feed)
-                break
-        except Exception as exc:
-            errors.append(f"{feed}: {exc}")
-            log.warning("公开 X Feed 不可用：%s：%s", feed, exc)
+def format_duration(seconds: int | None) -> str:
+    if seconds is None:
+        return "未知"
+    hours, remainder = divmod(seconds, 3600)
+    minutes = remainder // 60
+    if hours and minutes:
+        return f"{hours}小时{minutes}分钟"
+    if hours:
+        return f"{hours}小时"
+    return f"{minutes}分钟"
 
-    if not all_posts:
-        log.warning("未能从公开镜像读取维护公告；保留已有数据。%s", " | ".join(errors))
-        return
 
-    all_posts.sort(key=lambda item: item["posted_at"] or datetime.min.replace(tzinfo=BEIJING), reverse=True)
-    post = all_posts[0]
-    start_at, source_timezone = parse_start(post["text"], post["posted_at"])
-    duration_seconds = parse_duration(post["text"])
-    end_at = start_at.timestamp() + duration_seconds if start_at and duration_seconds else None
-    posted_at = post["posted_at"]
-
-    result = {
-        "source_account": "@TheDivisionGame",
-        "post_date_beijing": posted_at.strftime("%Y-%m-%d %H:%M:%S") if posted_at else "未知",
-        "post_timestamp": int(posted_at.timestamp()) if posted_at else None,
-        "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M") if start_at else None,
-        "maintenance_start_timestamp": int(start_at.timestamp()) if start_at else None,
-        "source_timezone": source_timezone,
-        "duration_seconds": duration_seconds,
-        "duration_text": (
-            f"{duration_seconds // 3600}小时" if duration_seconds and duration_seconds % 3600 == 0
-            else f"{duration_seconds // 3600}小时{(duration_seconds % 3600) // 60}分钟" if duration_seconds and duration_seconds >= 3600
-            else f"{duration_seconds // 60}分钟" if duration_seconds else "未知"
-        ),
-        "countdown_end_time": int(end_at) if end_at else None,
-        "maintenance_end_beijing": datetime.fromtimestamp(end_at, BEIJING).strftime("%Y-%m-%d %H:%M") if end_at else None,
-        "announcement": post["text"],
-        "post_url": post["url"],
-        "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
-        "parser_note": "仅提取公告明确写出的时间和时长；未公布维护时长时显示未知且不生成维护结束倒计时。",
-    }
-
+def save_result(result: dict) -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     old = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else None
     if old == content:
-        log.info("维护公告没有变化。")
+        log.info("维护公告数据没有变化。")
         return
     OUTPUT.write_text(content, encoding="utf-8")
-    log.info("已保存维护公告：发帖=%s，维护开始=%s，时长=%s，预计结束=%s",
-             result["post_date_beijing"], result["maintenance_start_beijing"],
-             result["duration_text"], result["maintenance_end_beijing"])
+    log.info(
+        "已保存维护数据：状态=%s，发帖=%s，维护开始=%s，时长=%s，预计结束=%s",
+        result.get("status"), result.get("post_date_beijing"),
+        result.get("maintenance_start_beijing"), result.get("duration_text"),
+        result.get("maintenance_end_beijing"),
+    )
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    now = datetime.now(BEIJING)
+    all_posts = []
+    errors = []
+    any_feed_reachable = False
+
+    for feed in FEEDS:
+        try:
+            found = fetch_feed(feed)
+            any_feed_reachable = True
+            fresh = []
+            for post in found:
+                posted = post.get("posted_at")
+                if posted is None:
+                    log.warning("忽略缺少发布时间的维护动态：%s", post.get("url", ""))
+                    continue
+                age = now - posted
+                if age < -MAX_FUTURE_SKEW or age > MAX_POST_AGE:
+                    continue
+                fresh.append(post)
+            if fresh:
+                all_posts.extend(fresh)
+                log.info("从 %s 获取到 %d 条最近 5 天内的维护动态", feed, len(fresh))
+                break
+            log.info("来源可访问，但没有最近 5 天内的维护公告：%s", feed)
+        except Exception as exc:
+            errors.append(f"{feed}: {exc}")
+            log.warning("公开 X Feed 不可用：%s：%s", feed, exc)
+
+    if not any_feed_reachable:
+        log.warning("所有 X RSS 来源均不可用，保留现有文件；卡片端会自动屏蔽过期公告。%s", " | ".join(errors))
+        return
+
+    fetched_at = now.isoformat(timespec="seconds")
+    if not all_posts:
+        log.info("已成功访问 RSS，但最近 5 天没有维护公告；清除旧公告，避免显示历史状态。")
+        save_result({
+            "source_account": "@TheDivisionGame",
+            "status": "no_recent_announcement",
+            "post_date_beijing": None,
+            "post_timestamp": None,
+            "maintenance_start_beijing": None,
+            "maintenance_start_timestamp": None,
+            "source_timezone": None,
+            "duration_seconds": None,
+            "duration_text": "未知",
+            "countdown_end_time": None,
+            "maintenance_end_beijing": None,
+            "announcement": None,
+            "post_url": None,
+            "fetched_at_beijing": fetched_at,
+            "parser_note": "RSS 可访问，但最近 5 天没有维护公告。",
+        })
+        return
+
+    all_posts.sort(key=lambda item: item["posted_at"], reverse=True)
+    post = all_posts[0]
+    posted_at = post["posted_at"]
+    start_at, source_timezone = parse_start(post["text"], posted_at)
+    duration_seconds = parse_duration(post["text"])
+    end_at = start_at.timestamp() + duration_seconds if start_at and duration_seconds is not None else None
+
+    result = {
+        "source_account": "@TheDivisionGame",
+        "status": "announcement_found" if start_at else "announcement_without_start_time",
+        "post_date_beijing": posted_at.strftime("%Y-%m-%d %H:%M:%S"),
+        "post_timestamp": int(posted_at.timestamp()),
+        "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M") if start_at else None,
+        "maintenance_start_timestamp": int(start_at.timestamp()) if start_at else None,
+        "source_timezone": source_timezone,
+        "duration_seconds": duration_seconds,
+        "duration_text": format_duration(duration_seconds),
+        "countdown_end_time": int(end_at) if end_at is not None else None,
+        "maintenance_end_beijing": datetime.fromtimestamp(end_at, BEIJING).strftime("%Y-%m-%d %H:%M") if end_at is not None else None,
+        "announcement": post["text"],
+        "post_url": post["url"],
+        "fetched_at_beijing": fetched_at,
+        "parser_note": "只接受最近 5 天内的公告；支持相对发布时间和明确时区的绝对时间。没有明确维护时长时不生成结束倒计时。",
+    }
+    save_result(result)
 
 
 if __name__ == "__main__":
