@@ -1,16 +1,17 @@
 {
   "source_account": "@TheDivisionGame",
-  "post_date_beijing": "2019-04-05 15:01:06",
-  "post_timestamp": 1554447666,
+  "status": "no_recent_announcement",
+  "post_date_beijing": null,
+  "post_timestamp": null,
   "maintenance_start_beijing": null,
   "maintenance_start_timestamp": null,
   "source_timezone": null,
-  "duration_seconds": 10800,
-  "duration_text": "3小时",
+  "duration_seconds": null,
+  "duration_text": "未知",
   "countdown_end_time": null,
   "maintenance_end_beijing": null,
-  "announcement": "Agents, planned maintenance to deploy Invasion: Battle for D.C. will start in 30 minutes. Estimated down time is 3 hours! We will update you when the ... Agents, planned maintenance to deploy Invasion: Battle for D.C. will start in 30 minutes. Estimated down time is 3 hours! We will update you when the maintenance has completed!",
-  "post_url": "https://x.com/TheDivisionGame/status/1114060373865398272",
-  "fetched_at_beijing": "2026-12-01T19:36:24+08:00",
-  "parser_note": "仅提取公告明确写出的时间和时长；未公布维护时长时显示未知且不生成维护结束倒计时。"
+  "announcement": null,
+  "post_url": null,
+  "fetched_at_beijing": "2026-12-01T19:51:09+08:00",
+  "parser_note": "RSS 可访问，但最近 5 天没有维护公告。"
 }
