@@ -1,12 +1,15 @@
 name: Daily Loot Push
 
 on:
-  # 仅在每日掉落获取工作流结束后自动触发，不设置固定运行时间，也不提供独立手动触发。
+  # Daily Loot Fetch 成功结束后自动触发。
   workflow_run:
     workflows:
       - Daily Loot Fetch
     types:
       - completed
+
+  # 允许在 Actions 页面单独手动运行本工作流。
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,12 +20,14 @@ concurrency:
 
 jobs:
   push:
-    # 获取工作流必须成功完成；失败或取消时不发送旧数据。
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # 自动触发时必须等 Fetch 成功；手动触发时允许独立运行。
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # 仅自动联动时，在 Fetch 完成后等待 5 秒。
       - name: Wait 5 seconds after fetch workflow completion
+        if: ${{ github.event_name == 'workflow_run' }}
         run: sleep 5
 
       # 获取工作流提交数据后再 checkout，确保读取最新掉落文件。
