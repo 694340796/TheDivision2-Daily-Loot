@@ -16,7 +16,10 @@ if str(ROOT) not in sys.path:
 
 from blackbox_bot.heychat_client import HeychatBot
 from blackbox_bot.loot_reader import build_maintenance_card
-from scripts.fetch_server_maintenance import BEIJING, FEEDS, fetch_feed, parse_duration, parse_start
+from scripts.fetch_server_maintenance import (
+    BEIJING, FEEDS, MAX_FUTURE_SKEW, MAX_POST_AGE,
+    fetch_feed, parse_duration, parse_start, format_duration,
+)
 
 STATE = ROOT / "data" / "hourly_x_maintenance_state.json"
 SUBSCRIPTION = ROOT / "data" / "blackbox_subscription.json"
@@ -38,18 +41,6 @@ def key_for(post: dict) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def format_duration(seconds: int | None) -> str:
-    if seconds is None:
-        return "未知"
-    hours, remainder = divmod(seconds, 3600)
-    minutes = remainder // 60
-    if hours and minutes:
-        return f"{hours}小时{minutes}分钟"
-    if hours:
-        return f"{hours}小时"
-    return f"{minutes}分钟"
-
-
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     token = os.getenv("HEYCHAT_BOT_TOKEN", "").strip()
@@ -64,7 +55,6 @@ def main() -> None:
         log.warning("黑盒 Bot 未配置有效凭据或订阅频道，本轮只检查公告，不发送消息")
 
     now = datetime.now(timezone.utc)
-    # 按北京时间每小时 :05 对齐抓取窗口；工作流启动延迟不会改变起点。
     now_beijing = now.astimezone(BEIJING)
     window_start = now_beijing.replace(minute=5, second=0, microsecond=0)
     if now_beijing < window_start:
@@ -73,28 +63,37 @@ def main() -> None:
 
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
-    posts = []
     errors = []
+    reachable = False
+    posts = []
 
     for feed in FEEDS:
         try:
             found = fetch_feed(feed)
-            if found:
-                posts = found
-                log.info("读取到 %d 条维护相关推文，来源：%s", len(found), feed)
+            reachable = True
+            fresh = []
+            for post in found:
+                posted = post.get("posted_at")
+                if posted is None:
+                    continue
+                posted = posted.astimezone(BEIJING)
+                age = now_beijing - posted
+                if age < -MAX_FUTURE_SKEW or age > MAX_POST_AGE:
+                    continue
+                fresh.append(post)
+            if fresh:
+                posts = fresh
+                log.info("读取到 %d 条最近 5 天内的维护动态，来源：%s", len(posts), feed)
                 break
         except Exception as exc:
             errors.append(f"{feed}: {exc}")
             log.warning("RSS 镜像读取失败：%s：%s", feed, exc)
 
+    if not reachable:
+        log.warning("所有 X RSS 来源均不可用，本轮跳过；下一轮将重试。详情：%s", " | ".join(errors))
+        return
     if not posts:
-        if errors:
-            # X 的公开 RSS/Nitter 镜像可能临时限流、停服或返回非 XML。
-            # 本轮没有可靠数据时不发送、不更新去重记录，也不让定时工作流变红；
-            # 下一轮 :05 会重新尝试，历史维护公告数据保持不变。
-            log.warning("本轮所有 X RSS 来源均不可用，跳过本轮检查；下一轮将重试。详情：%s", " | ".join(errors))
-            return
-        log.info("本轮 RSS 来源可访问，但没有发现维护关键词推文")
+        log.info("RSS 可访问，但最近 5 天没有维护公告。")
         return
 
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
@@ -112,24 +111,29 @@ def main() -> None:
         if posted < window_start or posted > now_beijing:
             continue
 
+        start_at, source_zone = parse_start(post.get("text", ""), posted)
+        if start_at is None:
+            log.info("本条维护动态没有可解析的维护开始时间，不推送状态不明的卡片：%s", post.get("url", ""))
+            continue
+
         post_key = key_for(post)
         if post_key in sent:
             continue
 
-        start_at, source_zone = parse_start(post.get("text", ""), posted)
         duration = parse_duration(post.get("text", ""))
-        end_ts = int(start_at.timestamp() + duration) if start_at and duration is not None else None
+        end_ts = int(start_at.timestamp() + duration) if duration is not None else None
         maintenance = {
             "source_account": "@TheDivisionGame",
+            "status": "announcement_found",
             "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
             "post_timestamp": int(posted.timestamp()),
-            "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M") if start_at else None,
-            "maintenance_start_timestamp": int(start_at.timestamp()) if start_at else None,
+            "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M"),
+            "maintenance_start_timestamp": int(start_at.timestamp()),
             "source_timezone": source_zone,
             "duration_seconds": duration,
             "duration_text": format_duration(duration),
             "countdown_end_time": end_ts,
-            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M") if end_ts else None,
+            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M") if end_ts is not None else None,
             "announcement": post.get("text", ""),
             "post_url": post.get("url", ""),
             "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
@@ -147,10 +151,8 @@ def main() -> None:
             sent_count += 1
             log.info(
                 "维护公告已发送到黑盒 Bot：posted=%s start=%s duration=%s end=%s url=%s",
-                maintenance["post_date_beijing"],
-                maintenance["maintenance_start_beijing"],
-                maintenance["duration_text"],
-                maintenance["maintenance_end_beijing"],
+                maintenance["post_date_beijing"], maintenance["maintenance_start_beijing"],
+                maintenance["duration_text"], maintenance["maintenance_end_beijing"],
                 maintenance["post_url"],
             )
         except Exception:
