@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "server_maintenance.json"
 BEIJING = ZoneInfo("Asia/Shanghai")
 PROFILE = "TheDivisionGame"
-MAX_POST_AGE = timedelta(days=5)
+MAX_POST_AGE = timedelta(hours=float(os.getenv("MAINTENANCE_MAX_POST_AGE_HOURS", "24")))
 MAX_FUTURE_SKEW = timedelta(minutes=10)
 
 FEEDS = [
