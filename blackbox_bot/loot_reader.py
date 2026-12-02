@@ -13,7 +13,7 @@ DATA_PATH = PROJECT_ROOT / "全境封锁2恶化掉落" / "每日掉落.json"
 MAINTENANCE_PATH = PROJECT_ROOT / "data" / "server_maintenance.json"
 ICON_BASE_URL = "https://agenthub.fans/assets/db/img/"
 BEIJING = ZoneInfo("Asia/Shanghai")
-MAINTENANCE_MAX_AGE_SECONDS = 5 * 24 * 60 * 60
+MAINTENANCE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
 MAINTENANCE_FUTURE_SKEW_SECONDS = 10 * 60
 
 
@@ -88,44 +88,29 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
         {"type": "header", "content": {"type": "plain-text", "text": "🛠️ SHD  |  服务器维护"}},
     ]
 
-    # 即使仓库里残留旧 JSON，也必须先校验公告发布时间，不能用历史公告判断今天的服务器状态。
-    if not is_recent_maintenance(maintenance, now_ts):
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": (
-            "🟢 **当前状态：无维护，服务器正常**\n\n"
-            "最近 5 天内没有有效的官方维护公告，当前按无维护状态显示。"
-        )}]})
+    # 只在公告仍有效且预计维护结束时间尚未到达时显示维护倒计时。
+    end_ts = maintenance.get("countdown_end_time")
+    if (
+        not is_recent_maintenance(maintenance, now_ts)
+        or not isinstance(end_ts, (int, float))
+        or int(end_ts) <= now_ts
+    ):
+        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "无维护公告"}]})
         return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
     start_ts = maintenance.get("maintenance_start_timestamp")
-    end_ts = maintenance.get("countdown_end_time")
     duration = maintenance.get("duration_text") or "未知"
     post_date = maintenance.get("post_date_beijing") or "未知"
     start_text = maintenance.get("maintenance_start_beijing") or "未公布"
     end_text = maintenance.get("maintenance_end_beijing")
 
-    if not isinstance(start_ts, (int, float)):
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": (
-            "⚪ **当前状态：暂无可确认的维护安排**\n\n"
-            "已获取到近期维护相关公告，但未能解析出有效的维护开始时间，暂不判断服务器状态。"
-        )}]})
-        return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
-
-    start_ts = int(start_ts)
-    if isinstance(end_ts, (int, float)):
-        end_ts = int(end_ts)
-        if end_ts <= start_ts:
-            end_ts = None
-    else:
-        end_ts = None
-
-    if end_ts is not None and end_ts <= now_ts:
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "🟢 **当前状态：无维护**"}]})
-    elif start_ts > now_ts:
+    end_ts = int(end_ts)
+    if isinstance(start_ts, (int, float)) and int(start_ts) > now_ts:
+        start_ts = int(start_ts)
         details = (
-            "🟠 **当前状态：即将维护**\n\n"
             f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
             f"⏰ **预计维护开始：** {start_text}（北京时间）\n\n"
-            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
+            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
             + f"⌛ **预计维护时长：** {duration}"
         )
         modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
@@ -133,18 +118,15 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
         modules.append({"type": "countdown", "mode": "default", "end_time": start_ts})
     else:
         details = (
-            "🔴 **当前状态：维护进行中**\n\n"
             f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
             f"⏰ **维护开始时间：** {start_text}（北京时间）\n\n"
-            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text and duration != "未知" else "")
+            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
             + f"⌛ **预计维护时长：** {duration}"
         )
         modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
 
-    if end_ts is not None and end_ts > now_ts:
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
-        modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
-
+    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
+    modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
