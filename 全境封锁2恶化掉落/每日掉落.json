@@ -18,7 +18,7 @@
       "loot_en": "Palisade Steelworks"
     },
     {
-      "mission": "DCD 总部",
+      "mission": "疾管局总部",
       "loot": "阿尔拉蒂企业",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
@@ -32,7 +32,7 @@
       "loot_en": "Virtuoso"
     },
     {
-      "mission": "联邦急难地下碉堡",
+      "mission": "区域联盟体育馆",
       "loot": "霰弹枪",
       "category": "武器类型",
       "mission_en": "District Union Arena",
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-02T18:17:22+08:00"
+  "_github_fetched_at": "2026-12-02T19:05:24+08:00"
 }
