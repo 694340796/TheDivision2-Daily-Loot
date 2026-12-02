@@ -18,13 +18,6 @@ REFERENCE = Path("data/loot_translation_zh.json")
 TZ = ZoneInfo("Asia/Shanghai")
 RETRIES = max(1, int(os.getenv("LOOT_RETRIES", "5")))
 RETRY_SECONDS = max(1, int(os.getenv("LOOT_RETRY_SECONDS", "60")))
-MISSION_ZH = {
-    "The Pentagon": "五角大楼",
-    "DARPA Research Labs": "国防高级研究计划局研究实验室",
-    "District Union Arena": "联邦急难地下碉堡",
-    "Roosevelt Island": "罗斯福岛",
-    "Space Administration HQ": "太空管理局总部",
-}
 CATEGORY_ZH = {"Weapons": "武器", "Gear": "装备"}
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("daily-loot-fetch")
@@ -46,7 +39,8 @@ def preserve_chinese_reference() -> dict:
         "description": "从切换数据源前的每日掉落文件保存的中文对照；中文键对应英文原名。",
         "labels_en": labels,
         "icons": old.get("icons", {}) if isinstance(old.get("icons"), dict) else {},
-        "mission_zh": MISSION_ZH,
+        "mission_zh": {},
+        "mission_codes": {},
         "category_zh": CATEGORY_ZH,
     }
     REFERENCE.parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +64,8 @@ def parse_text(text: str, reference: dict) -> dict:
     translations = {str(en).strip(): str(zh).strip() for zh, en in reference.get("labels_en", {}).items() if isinstance(en, str) and str(zh).strip()}
     translations.update({"Ortiz Exuro": "奥提兹：燃烬", "Palisade Steelworks": "栅状钢铁", "Airaldi Holdings": "阿尔拉蒂企业", "Virtuoso": "大师", "Shotgun": "霰弹枪", "LMGs": "轻机枪", "Gloves": "手套"})
     weapon_types = {"Shotgun", "Shotguns", "SMG", "SMGs", "Assault Rifle", "Assault Rifles", "Rifle", "Rifles", "LMG", "LMGs", "Pistol", "Pistols", "Marksman Rifle", "Marksman Rifles"}
-    missions = {**MISSION_ZH, **reference.get("mission_zh", {}), "Wall Street": "华尔街", "DCD Headquarters": "DCD 总部", "Air & Space Museum": "航空航天博物馆"}
+    missions = {str(en).strip(): str(zh).strip() for en, zh in reference.get("mission_zh", {}).items() if isinstance(zh, str) and str(en).strip()}
+    mission_codes = {str(code).strip(): str(en).strip() for code, en in reference.get("mission_codes", {}).items() if isinstance(en, str) and str(code).strip()}
     categories = {**CATEGORY_ZH, **reference.get("category_zh", {})}
     date_match = re.search(r"(?im)^Date:\s*(\d{4}-\d{2}-\d{2})\s*$", text)
     if not date_match:
@@ -84,8 +79,10 @@ def parse_text(text: str, reference: dict) -> dict:
     if mission_block:
         for mission, loot in re.findall(r"(?m)^\s*-\s*([^:\n]+):\s*([^\n]+)", mission_block.group(1)):
             mission, loot = mission.strip(), loot.strip()
+            mission_en = mission_codes.get(mission, mission)
+            mission_zh = missions.get(mission_en, mission_en)
             translated = translations.get(loot, translations.get(loot.rstrip("s"), loot))
-            current.append({"mission": missions.get(mission, mission), "loot": translated,
+            current.append({"mission": mission_zh, "loot": translated,
                             "category": "武器类型" if loot in weapon_types else "装备组",
                             "mission_en": mission, "loot_en": loot})
     if vendor_block:
