@@ -67,46 +67,32 @@ def fetch_text() -> str:
 
 
 def parse_text(text: str, reference: dict) -> dict:
-    translations = {str(en).strip(): str(zh).strip()
-                    for zh, en in reference.get("labels_en", {}).items()
-                    if isinstance(en, str) and str(zh).strip()}
-    missions = {**MISSION_ZH, **reference.get("mission_zh", {})}
+    translations = {str(en).strip(): str(zh).strip() for zh, en in reference.get("labels_en", {}).items() if isinstance(en, str) and str(zh).strip()}
+    translations.update({"Ortiz Exuro": "奥提兹：燃烬", "Palisade Steelworks": "栅状钢铁", "Airaldi Holdings": "阿尔拉蒂企业", "Virtuoso": "大师", "Shotgun": "霰弹枪", "LMGs": "轻机枪", "Gloves": "手套"})
+    missions = {**MISSION_ZH, **reference.get("mission_zh", {}), "Wall Street": "华尔街", "Roosevelt Island": "罗斯福岛", "DCD Headquarters": "DCD 总部", "Air & Space Museum": "航空航天博物馆", "District Union Arena": "联邦急难地下碉堡"}
     categories = {**CATEGORY_ZH, **reference.get("category_zh", {})}
-    date_match = re.search(r"(?i)Daily Escalation Target Loot Date:\\s*(\\d{4}-\\d{2}-\\d{2})", text)
+    date_match = re.search(r"(?im)^Date:\\s*(\\d{4}-\\d{2}-\\d{2})\\s*$", text)
     if not date_match:
-        date_match = re.search(r"(?im)^Date:\\s*(\\d{4}-\\d{2}-\\d{2})\\s*$", text)
+        date_match = re.search(r"(?i)Daily Escalation Target Loot Date:\\s*(\\d{4}-\\d{2}-\\d{2})", text)
     if not date_match:
-        raise ValueError("源文本中找不到有效日期")
+        raise ValueError(f"源文本中找不到有效日期；原文前 300 字：{text[:300]!r}")
     date = date_match.group(1)
-    mission_block = re.search(r"(?is)Missions:\\s*(.*?)(?=Vendor Caches:|Last updated:|Source:|$)", text)
-    vendor_block = re.search(r"(?is)Vendor Caches:\\s*(.*?)(?=Last updated:|Source:|$)", text)
+    mission_block = re.search(r"(?ims)^Missions:\\s*$([\\s\\S]*?)(?=^Vendor Caches:|^Last updated:|^Source:|\\Z)", text)
+    vendor_block = re.search(r"(?ims)^Vendor Caches:\\s*$([\\s\\S]*?)(?=^Last updated:|^Source:|\\Z)", text)
     current, vendor = [], []
     if mission_block:
         for mission, loot in re.findall(r"(?m)^\\s*-\\s*([^:\\n]+):\\s*([^\\n]+)", mission_block.group(1)):
             mission, loot = mission.strip(), loot.strip()
-            current.append({
-                "mission": missions.get(mission, mission),
-                "loot": translations.get(loot, loot),
-                "category": "装备组" if loot in translations else "武器类型",
-                "mission_en": mission,
-                "loot_en": loot,
-            })
+            translated = translations.get(loot, translations.get(loot.rstrip("s"), loot))
+            current.append({"mission": missions.get(mission, mission), "loot": translated, "category": "装备组" if translated in translations.values() else "武器类型", "mission_en": mission, "loot_en": loot})
     if vendor_block:
         for kind, item in re.findall(r"(?m)^\\s*-\\s*([^:\\n]+):\\s*([^\\n]+)", vendor_block.group(1)):
             kind, item = kind.strip(), item.strip()
-            vendor.append([date, categories.get(kind, kind), translations.get(item, item)])
+            vendor.append([date, categories.get(kind, kind), translations.get(item, translations.get(item.rstrip("s"), item))])
     if not current:
-        raise ValueError("源文本没有 Missions 掉落记录")
+        raise ValueError(f"源文本没有 Missions 掉落记录；原文前 500 字：{text[:500]!r}")
     rotation_match = re.search(r"(?im)^Rotation:\\s*(.+)$", text)
-    return {
-        "snapshot_date": date,
-        "source_url": SOURCE_URL,
-        "rotation": rotation_match.group(1).strip() if rotation_match else "",
-        "current": current,
-        "vendor": vendor,
-        "icons": reference.get("icons", {}),
-        "_github_fetched_at": datetime.now(TZ).isoformat(timespec="seconds"),
-    }
+    return {"snapshot_date": date, "source_url": SOURCE_URL, "rotation": rotation_match.group(1).strip() if rotation_match else "", "current": current, "vendor": vendor, "icons": reference.get("icons", {}), "_github_fetched_at": datetime.now(TZ).isoformat(timespec="seconds")}
 
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
