@@ -72,52 +72,41 @@ def parse_text(text: str, reference: dict) -> dict:
                     if isinstance(en, str) and str(zh).strip()}
     missions = {**MISSION_ZH, **reference.get("mission_zh", {})}
     categories = {**CATEGORY_ZH, **reference.get("category_zh", {})}
-    date_match = re.search(r"(?im)^Date:\s*(\d{4}-\d{2}-\d{2})\s*$", text)
+    date_match = re.search(r"(?i)Daily Escalation Target Loot Date:\\s*(\\d{4}-\\d{2}-\\d{2})", text)
     if not date_match:
-        raise ValueError("源文本中找不到有效 Date")
+        date_match = re.search(r"(?im)^Date:\\s*(\\d{4}-\\d{2}-\\d{2})\\s*$", text)
+    if not date_match:
+        raise ValueError("源文本中找不到有效日期")
     date = date_match.group(1)
-    section = ""
-    current = []
-    vendor = []
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line.lower() == "missions:":
-            section = "missions"
-            continue
-        if line.lower() == "vendor caches:":
-            section = "vendor"
-            continue
-        if not line.startswith("- "):
-            continue
-        entry = line[2:].strip()
-        if section == "missions":
-            if ":" not in entry:
-                raise ValueError(f"无法解析任务掉落行：{entry}")
-            mission, loot = [part.strip() for part in entry.split(":", 1)]
+    mission_block = re.search(r"(?is)Missions:\\s*(.*?)(?=Vendor Caches:|Last updated:|Source:|$)", text)
+    vendor_block = re.search(r"(?is)Vendor Caches:\\s*(.*?)(?=Last updated:|Source:|$)", text)
+    current, vendor = [], []
+    if mission_block:
+        for mission, loot in re.findall(r"(?m)^\\s*-\\s*([^:\\n]+):\\s*([^\\n]+)", mission_block.group(1)):
+            mission, loot = mission.strip(), loot.strip()
             current.append({
                 "mission": missions.get(mission, mission),
                 "loot": translations.get(loot, loot),
-                "category": "装备组" if translations.get(loot, loot) not in ("面具", "枪套", "手套", "胸甲", "背包", "护膝") else "装备类型",
+                "category": "装备组" if loot in translations else "武器类型",
                 "mission_en": mission,
                 "loot_en": loot,
             })
-        elif section == "vendor":
-            if ":" not in entry:
-                raise ValueError(f"无法解析贮藏箱行：{entry}")
-            kind, item = [part.strip() for part in entry.split(":", 1)]
+    if vendor_block:
+        for kind, item in re.findall(r"(?m)^\\s*-\\s*([^:\\n]+):\\s*([^\\n]+)", vendor_block.group(1)):
+            kind, item = kind.strip(), item.strip()
             vendor.append([date, categories.get(kind, kind), translations.get(item, item)])
     if not current:
         raise ValueError("源文本没有 Missions 掉落记录")
+    rotation_match = re.search(r"(?im)^Rotation:\\s*(.+)$", text)
     return {
         "snapshot_date": date,
         "source_url": SOURCE_URL,
-        "rotation": re.search(r"(?im)^Rotation:\s*(.+)$", text).group(1).strip() if re.search(r"(?im)^Rotation:\s*(.+)$", text) else "",
+        "rotation": rotation_match.group(1).strip() if rotation_match else "",
         "current": current,
         "vendor": vendor,
         "icons": reference.get("icons", {}),
         "_github_fetched_at": datetime.now(TZ).isoformat(timespec="seconds"),
     }
-
 
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
