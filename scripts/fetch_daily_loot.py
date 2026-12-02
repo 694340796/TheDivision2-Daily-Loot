@@ -69,6 +69,7 @@ def fetch_text() -> str:
 def parse_text(text: str, reference: dict) -> dict:
     translations = {str(en).strip(): str(zh).strip() for zh, en in reference.get("labels_en", {}).items() if isinstance(en, str) and str(zh).strip()}
     translations.update({"Ortiz Exuro": "奥提兹：燃烬", "Palisade Steelworks": "栅状钢铁", "Airaldi Holdings": "阿尔拉蒂企业", "Virtuoso": "大师", "Shotgun": "霰弹枪", "LMGs": "轻机枪", "Gloves": "手套"})
+    weapon_types = {"Shotgun", "Shotguns", "SMG", "SMGs", "Assault Rifle", "Assault Rifles", "Rifle", "Rifles", "LMG", "LMGs", "Pistol", "Pistols", "Marksman Rifle", "Marksman Rifles"}
     missions = {**MISSION_ZH, **reference.get("mission_zh", {}), "Wall Street": "华尔街", "DCD Headquarters": "DCD 总部", "Air & Space Museum": "航空航天博物馆"}
     categories = {**CATEGORY_ZH, **reference.get("category_zh", {})}
     date_match = re.search(r"(?im)^Date:\s*(\d{4}-\d{2}-\d{2})\s*$", text)
@@ -85,7 +86,7 @@ def parse_text(text: str, reference: dict) -> dict:
             mission, loot = mission.strip(), loot.strip()
             translated = translations.get(loot, translations.get(loot.rstrip("s"), loot))
             current.append({"mission": missions.get(mission, mission), "loot": translated,
-                            "category": "装备组" if translated in translations.values() else "武器类型",
+                            "category": "武器类型" if loot in weapon_types else "装备组",
                             "mission_en": mission, "loot_en": loot})
     if vendor_block:
         for kind, item in re.findall(r"(?m)^\s*-\s*([^:\n]+):\s*([^\n]+)", vendor_block.group(1)):
