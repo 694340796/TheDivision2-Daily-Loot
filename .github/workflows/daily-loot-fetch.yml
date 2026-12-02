@@ -31,11 +31,11 @@ jobs:
           LOOT_RETRY_SECONDS: "60"
           TZ: Asia/Shanghai
 
-      - name: Fetch maintenance announcements from the last 24 hours
+      - name: Fetch maintenance announcements from the last 7 days
         run: python scripts/fetch_server_maintenance.py
         continue-on-error: true
         env:
-          MAINTENANCE_MAX_POST_AGE_HOURS: "24"
+          MAINTENANCE_MAX_POST_AGE_HOURS: "168"
           TZ: Asia/Shanghai
 
       - name: Commit fixed daily data files
