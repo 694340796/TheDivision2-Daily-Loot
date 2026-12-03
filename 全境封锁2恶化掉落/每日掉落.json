@@ -48,7 +48,7 @@
     [
       "2026-12-03",
       "装备",
-      "Chest Pieces"
+      "胸甲"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-03T16:01:05+08:00"
+  "_github_fetched_at": "2026-12-03T16:21:49+08:00"
 }
