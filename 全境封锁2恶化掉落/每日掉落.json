@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-02",
+  "snapshot_date": "2026-12-03",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "华尔街",
-      "loot": "奥提兹：燃烬",
+      "loot": "政令进行式",
       "category": "装备组",
       "mission_en": "Wall Street",
-      "loot_en": "Ortiz Exuro"
+      "loot_en": "Ongoing Directive"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "栅状钢铁",
+      "loot": "冷漠",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Palisade Steelworks"
+      "loot_en": "Lengmo"
     },
     {
       "mission": "疾管局总部",
-      "loot": "阿尔拉蒂企业",
+      "loot": "倾斜天平",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Airaldi Holdings"
+      "loot_en": "Tipping Scales"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "大师",
-      "category": "装备组",
+      "loot": "霰弹枪",
+      "category": "武器类型",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Virtuoso"
+      "loot_en": "Shotgun"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "霰弹枪",
-      "category": "武器类型",
+      "loot": "影子军团股份有限公司",
+      "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Shotgun"
+      "loot_en": "Grupo Sombra S.A."
     }
   ],
   "vendor": [
     [
-      "2026-12-02",
+      "2026-12-03",
       "武器",
-      "轻机枪"
+      "步枪"
     ],
     [
-      "2026-12-02",
+      "2026-12-03",
       "装备",
-      "手套"
+      "Chest Pieces"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-02T19:05:24+08:00"
+  "_github_fetched_at": "2026-12-03T16:01:05+08:00"
 }
