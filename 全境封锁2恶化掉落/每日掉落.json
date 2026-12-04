@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-03",
+  "snapshot_date": "2026-12-04",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "华尔街",
-      "loot": "政令进行式",
+      "loot": "阿尔拉蒂企业",
       "category": "装备组",
       "mission_en": "Wall Street",
-      "loot_en": "Ongoing Directive"
+      "loot_en": "Airaldi Holdings"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "冷漠",
+      "loot": "彼得罗夫防御集团",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Lengmo"
+      "loot_en": "Petrov Defense Group"
     },
     {
       "mission": "疾管局总部",
-      "loot": "倾斜天平",
+      "loot": "余烬引擎",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Tipping Scales"
+      "loot_en": "Ember Engine"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "霰弹枪",
-      "category": "武器类型",
+      "loot": "闪亮猴子装备",
+      "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Shotgun"
+      "loot_en": "Shiny Monkey Gear"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "影子军团股份有限公司",
+      "loot": "Strikers Battlegear",
       "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Grupo Sombra S.A."
+      "loot_en": "Strikers Battlegear"
     }
   ],
   "vendor": [
     [
-      "2026-12-03",
+      "2026-12-04",
       "武器",
-      "步枪"
+      "突击步枪"
     ],
     [
-      "2026-12-03",
+      "2026-12-04",
       "装备",
-      "胸甲"
+      "背包"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-03T16:21:49+08:00"
+  "_github_fetched_at": "2026-12-04T16:01:03+08:00"
 }
