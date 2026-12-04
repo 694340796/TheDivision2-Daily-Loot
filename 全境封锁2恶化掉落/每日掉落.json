@@ -33,7 +33,7 @@
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "Strikers Battlegear",
+      "loot": "突袭者战斗装备",
       "category": "装备组",
       "mission_en": "District Union Arena",
       "loot_en": "Strikers Battlegear"
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-04T16:01:03+08:00"
+  "_github_fetched_at": "2026-12-04T16:04:57+08:00"
 }
