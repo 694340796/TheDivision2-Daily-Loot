@@ -33,7 +33,7 @@
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "Zwiadowka Sp. z o.o",
+      "loot": "侦察兵 Sp. z o.o.",
       "category": "装备组",
       "mission_en": "District Union Arena",
       "loot_en": "Zwiadowka Sp. z o.o"
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-05T16:01:04+08:00"
+  "_github_fetched_at": "2026-12-05T16:29:49+08:00"
 }
