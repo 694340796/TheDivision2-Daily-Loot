@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-04",
+  "snapshot_date": "2026-12-05",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "华尔街",
-      "loot": "阿尔拉蒂企业",
+      "loot": "Kneepad",
       "category": "装备组",
       "mission_en": "Wall Street",
-      "loot_en": "Airaldi Holdings"
+      "loot_en": "Kneepad"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "彼得罗夫防御集团",
+      "loot": "大师",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Petrov Defense Group"
+      "loot_en": "Virtuoso"
     },
     {
       "mission": "疾管局总部",
-      "loot": "余烬引擎",
+      "loot": "彼得罗夫防御集团",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Ember Engine"
+      "loot_en": "Petrov Defense Group"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "闪亮猴子装备",
+      "loot": "枪套",
       "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Shiny Monkey Gear"
+      "loot_en": "Holster"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "突袭者战斗装备",
+      "loot": "Zwiadowka Sp. z o.o",
       "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Strikers Battlegear"
+      "loot_en": "Zwiadowka Sp. z o.o"
     }
   ],
   "vendor": [
     [
-      "2026-12-04",
+      "2026-12-05",
       "武器",
       "突击步枪"
     ],
     [
-      "2026-12-04",
+      "2026-12-05",
       "装备",
-      "背包"
+      "枪套"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-04T16:04:57+08:00"
+  "_github_fetched_at": "2026-12-05T16:01:04+08:00"
 }
