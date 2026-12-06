@@ -125,7 +125,7 @@ const DASHBOARD_HTML = String.raw`<!doctype html>
     <section class="grid">
       <article class="task fetch">
         <div class="task-head"><div class="task-name"><span class="task-icon">↻</span>每日掉落获取</div><span class="tag">FETCH</span></div>
-        <div class="time">16:00</div><div class="timezone">每天 · 北京时间 UTC+8</div>
+        <div class="time">16:02</div><div class="timezone">每天 · 北京时间 UTC+8</div>
         <div class="count-label">距离下次执行还有</div><div class="count" id="fetch-count">计算中…</div>
         <div class="foot"><span>GitHub Actions · Daily Loot Fetch</span><span class="status">● 已配置</span></div>
       </article>
@@ -142,7 +142,7 @@ const DASHBOARD_HTML = String.raw`<!doctype html>
         <div class="foot"><span>GitHub Actions · Hourly X Maintenance Alert</span><span class="status">● 已配置</span></div>
       </article>
     </section>
-    <section class="note"><strong>运行说明</strong><br>① 每天北京时间 16:00，Worker 只触发每日掉落数据获取。<br>② 获取工作流成功结束后，GitHub Actions 自动等待 5 秒，再启动每日订阅推送；推送没有固定运行时间。<br>③ 如果获取工作流失败或取消，不会触发每日推送。<br>④ 每小时 :05 触发 X 服务器维护公告检查（例如 09:05、10:05、11:05）。<br>以上时间均为北京时间；Worker 每分钟检查一次计划任务，触发可能有少量延迟。</section>
+    <section class="note"><strong>运行说明</strong><br>① 每天北京时间 16:02，Worker 只触发每日掉落数据获取。<br>② 获取工作流成功结束后，GitHub Actions 自动等待 5 秒，再启动每日订阅推送；推送没有固定运行时间。<br>③ 如果获取工作流失败或取消，不会触发每日推送。<br>④ 每小时 :05 触发 X 服务器维护公告检查（例如 09:05、10:05、11:05）。<br>以上时间均为北京时间；Worker 每分钟检查一次计划任务，触发可能有少量延迟。</section>
 
     <section class="test-panel">
       <div class="test-title">手动触发工作流 <span>MANUAL WORKFLOW</span></div>
@@ -184,7 +184,7 @@ const DASHBOARD_HTML = String.raw`<!doctype html>
       const now=new Date();
       document.getElementById("clock").textContent=timeFmt.format(now);
       document.getElementById("date").textContent=fmt.format(now);
-      document.getElementById("fetch-count").textContent=countdown(nextRun(16,0));
+      document.getElementById("fetch-count").textContent=countdown(nextRun(16,2));
       document.getElementById("xmaint-count").textContent=countdown(nextHourlyRun(5));
     }
 
@@ -252,7 +252,7 @@ export default {
       scheduledTime: new Date(controller.scheduledTime).toISOString(),
     }));
 
-    if (beijing.hour === "16" && beijing.minute === "00") {
+    if (beijing.hour === "16" && beijing.minute === "02") {
       await dispatchWorkflow(env, "daily-loot-fetch.yml");
       return;
     }
