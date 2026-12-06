@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/download-division2-icons.yml"
+      - "scripts/download_division2_icons.py"
 
 permissions:
   contents: write
@@ -23,48 +24,16 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Download icon assets
-        shell: bash
-        run: |
-          set -euo pipefail
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-          download_icon() {
-            local url="$1"
-            local output="$2"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests beautifulsoup4
 
-            mkdir -p "$(dirname "$output")"
-            echo "Downloading $output"
-            curl --fail --location --silent --show-error \
-              --retry 4 --retry-delay 3 \
-              --user-agent "Mozilla/5.0 (compatible; TheDivision2-Daily-Loot/1.0)" \
-              "$url" -o "$output"
-
-            python - "$output" <<'PY'
-          import pathlib
-          import sys
-
-          path = pathlib.Path(sys.argv[1])
-          data = path.read_bytes()
-          if len(data) < 8 or data[:8] != b"\x89PNG\r\n\x1a\n":
-              raise SystemExit(f"Invalid PNG file: {path} ({len(data)} bytes)")
-          print(f"Verified: {path} ({len(data)} bytes)")
-          PY
-          }
-
-          download_icon "https://prototrack.gg/assets/division2/weapons/ar.png?v=1791196682" \
-            "assets/icons/weapons/ar.png"
-
-          download_icon "https://prototrack.gg/assets/division2/gearsets/aegis.png?v=1791196680" \
-            "assets/icons/gearsets/aegis.png"
-
-          download_icon "https://prototrack.gg/assets/division2/gearsets/tipofthespear.png?v=1791196680" \
-            "assets/icons/gearsets/tipofthespear.png"
-
-          download_icon "https://prototrack.gg/assets/division2/gear/backpack.png?v=1791196679" \
-            "assets/icons/gear/backpack.png"
-
-          download_icon "https://prototrack.gg/assets/division2/brandsets/511tactical.png?v=1791196677" \
-            "assets/icons/brandsets/511tactical.png"
+      - name: Discover and download all category icons
+        run: python scripts/download_division2_icons.py
 
       - name: Commit downloaded icons
         shell: bash
@@ -77,5 +46,5 @@ jobs:
             echo "No icon changes to commit."
             exit 0
           fi
-          git commit -m "Add Division 2 category icons"
+          git commit -m "Download all Division 2 category icons"
           git push origin HEAD:main
