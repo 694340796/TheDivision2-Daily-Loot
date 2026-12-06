@@ -105,6 +105,22 @@ def main() -> None:
         try:
             reference = preserve_chinese_reference()
             payload = parse_text(fetch_text(), reference)
+
+            # 首次获取必须是北京时间今天的数据；若日期不符，等待 60 秒后只补抓一次。
+            today = datetime.now(TZ).date().isoformat()
+            if payload["snapshot_date"] != today:
+                first_date = payload["snapshot_date"]
+                log.warning(
+                    "首次获取的掉落日期不是今天：源日期=%s，北京日期=%s；等待 60 秒后再次获取（第二次不再校验日期）",
+                    first_date, today,
+                )
+                time.sleep(60)
+                payload = parse_text(fetch_text(), reference)
+                log.info(
+                    "第二次获取完成：源日期=%s（按要求不再校验日期）",
+                    payload["snapshot_date"],
+                )
+
             content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
             OUTPUT.write_text(content, encoding="utf-8")
             log.info("已更新 %s：日期=%s，记录数=%s", OUTPUT, payload["snapshot_date"], len(payload["current"]))
