@@ -235,9 +235,6 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
 
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
     modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
-    announcement_body = announcement_body_without_date_time(maintenance.get("announcement", ""))
-    translated = translate_announcement_to_chinese(announcement_body)
-    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\n\n" + translated}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
