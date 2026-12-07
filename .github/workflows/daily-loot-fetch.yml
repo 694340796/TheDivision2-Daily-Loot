@@ -48,4 +48,19 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update daily loot snapshot"
-          git push
+          # 其他工作流可能同时更新 main；同步远端后重试，避免非快进推送失败。
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              echo "::error::Rebase conflict while updating daily loot snapshot."
+              git rebase --abort || true
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt/3); fetching latest main and retrying."
+            sleep 2
+          done
+          echo "::error::Could not push daily loot snapshot after 3 attempts."
+          exit 1
