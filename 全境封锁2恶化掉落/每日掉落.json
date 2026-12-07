@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-06",
+  "snapshot_date": "2026-12-07",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "华尔街",
-      "loot": "中国光能工业公司",
+      "loot": "火绳枪军火公司",
       "category": "装备组",
       "mission_en": "Wall Street",
-      "loot_en": "China Light Industries"
+      "loot_en": "Brazos de Arcabuz"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "技能模块",
+      "loot": "彼得罗夫防御集团",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Skill Mods"
+      "loot_en": "Petrov Defense Group"
     },
     {
       "mission": "疾管局总部",
-      "loot": "装备模块",
+      "loot": "天命防御公司",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Gear Mods"
+      "loot_en": "Providence Defense"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "手套",
-      "category": "装备组",
+      "loot": "突击步枪",
+      "category": "武器类型",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Gloves"
+      "loot_en": "Assault Rifle"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "栅状钢铁",
+      "loot": "固线链接",
       "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Palisade Steelworks"
+      "loot_en": "Hard Wired"
     }
   ],
   "vendor": [
     [
-      "2026-12-06",
+      "2026-12-07",
       "武器",
-      "步枪"
+      "MMRs"
     ],
     [
-      "2026-12-06",
+      "2026-12-07",
       "装备",
-      "手套"
+      "枪套"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-07T11:02:25+08:00"
+  "_github_fetched_at": "2026-12-07T16:03:09+08:00"
 }
