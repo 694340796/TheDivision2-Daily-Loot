@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -84,24 +85,25 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 
 
 def announcement_body_without_date_time(text: object) -> str:
-    """移除公告中独立的日期/时间/维护时长行，保留需要翻译的正文。"""
-    raw = str(text or "").replace("\\r", "")
+    """去掉原公告中的日期、时间和时长信息，只保留需要翻译的说明正文。"""
+    raw = str(text or "").replace("\r", "")
     kept = []
     date_time_line = re.compile(
-        r"^\\s*(?:"
-        r"(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|"
-        r"maintenance ends?|estimated downtime|downtime|duration|start time|end time)\\s*[:：-]"
-        r"|(?:\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4})"
-        r"|(?:\\d{4}[-/]\\d{1,2}[-/]\\d{1,2})"
-        r"|(?:\\d{1,2}:\\d{2}\\s*(?:UTC|GMT|PT|ET|CT|MT|CET|CEST)?)"
-        r")\\s*$",
+        r"(?:\\bdate\\b|\\bposted\\b|\\bpublished\\b|\\btime\\b|"
+        r"\\bmaintenance (?:starts?|begins?|ends?|date|time)\\b|"
+        r"\\bdowntime\\b|\\bduration\\b|"
+        r"\\b\\d{1,2}:\\d{2}\\b|"
+        r"\\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\\b|"
+        r"\\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+        r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|"
+        r"dec(?:ember)?)\\s+\\d{1,2}(?:,?\\s+\\d{4})?\\b)",
         re.IGNORECASE,
     )
     for line in raw.splitlines():
         stripped = line.strip()
         if not stripped:
             continue
-        if date_time_line.match(stripped):
+        if date_time_line.search(stripped):
             continue
         kept.append(stripped)
     return clean_text(" ".join(kept))
@@ -195,7 +197,8 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
 
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
     modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
-    announcement_body = announcement_body_without_date_time(maintenance.get("announcement", ""))\n    translated = translate_announcement_to_chinese(announcement_body)
+    announcement_body = announcement_body_without_date_time(maintenance.get("announcement", ""))
+    translated = translate_announcement_to_chinese(announcement_body)
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\\n\\n" + translated}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
