@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -87,14 +88,14 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 def announcement_body_without_date_time(text: object) -> str:
     """从公告中移除日期/时间字段及时间表达式，保留其余正文供翻译。"""
     value = str(text or "").replace("\r", "\n")
-    # RSS 标题和正文可能被拼成同一行，因此移除匹配片段而不是整行。
+    # RSS 标题和正文可能拼成同一行；移除日期时间片段，不整行丢弃。
     patterns = (
-        r"(?i)\\b(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|maintenance ends?|start time|end time|downtime|duration)\\s*[:：-]?\\s*",
-        r"(?i)\\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b",
-        r"\\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\\b",
-        r"\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)?\\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)?\\b",
-        r"\\b\\d{1,2}\\s*(?:AM|PM)\\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\\b",
-        r"(?i)\\b(?:for|lasting)\\s+\\d+(?:\\.\\d+)?\\s*(?:hours?|hrs?|minutes?|mins?)\\b",
+        r"(?i)\b(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|maintenance ends?|start time|end time|downtime|duration)\s*[:：-]?\s*",
+        r"(?i)\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b",
+        r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b",
+        r"\b\d{1,2}:\d{2}\s*(?:AM|PM)?\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)?\b",
+        r"\b\d{1,2}\s*(?:AM|PM)\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\b",
+        r"(?i)\b(?:for|lasting)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b",
     )
     for pattern in patterns:
         value = re.sub(pattern, " ", value)
@@ -218,7 +219,7 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
     modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
     announcement_body = announcement_body_without_date_time(maintenance.get("announcement", ""))
     translated = translate_announcement_to_chinese(announcement_body)
-    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\\n\\n" + translated}]})
+    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\n\n" + translated}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
