@@ -13,7 +13,7 @@ from urllib.parse import quote
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "全境封锁2恶化掉落" / "每日掉落.json"
 MAINTENANCE_PATH = PROJECT_ROOT / "data" / "server_maintenance.json"
-ICON_BASE_URL = "https://raw.githubusercontent.com/694340796/TheDivision2-Daily-Loot/main/ico/"
+ICON_BASE_URL = "https://cdn.jsdelivr.net/gh/694340796/TheDivision2-Daily-Loot@main/ico/"
 ICON_DIR = PROJECT_ROOT / "ico"
 BEIJING = ZoneInfo("Asia/Shanghai")
 MAINTENANCE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
@@ -51,15 +51,18 @@ def pick(record: dict, *keys: str, default: str = "未知") -> str:
 
 
 def resolve_icon_url(icons: dict, loot: str) -> str | None:
-    """优先使用仓库 ico/ 中与掉落名称对应的本地图标。"""
-    candidates = [f"{loot}.png", f"{loot}.webp", f"{loot}.jpg"]
+    """只从仓库 ico/ 目录解析图标，绝不回退到旧网络图标源。"""
+    candidates = [f"{loot}.png", f"{loot}.webp", f"{loot}.jpg", f"{loot}.jpeg"]
     mapped = icons.get(loot)
     if isinstance(mapped, str) and mapped.strip():
         candidates.append(Path(mapped.strip()).name)
 
+    # 文件名精确匹配；优先使用用户上传的中文名称文件。
     for filename in candidates:
         if (ICON_DIR / filename).is_file():
             return ICON_BASE_URL + quote(filename, safe="._-")
+
+    logging.warning("ico/ 中找不到掉落图标：loot=%r candidates=%r", loot, candidates)
     return None
 
 
