@@ -110,46 +110,28 @@ def announcement_body_without_date_time(text: object) -> str:
 
 
 def translate_announcement_to_chinese(text: object) -> str:
-    """使用 LibreTranslate（热门开源翻译 API 项目）的多个公共实例依次翻译。"""
+    """通过 translation.js 统一调用 Google/Bing 等网页翻译接口。"""
     source = clean_text(text)
     if not source:
         return "暂无公告内容。"
 
-    import urllib.request
+    import subprocess
 
-    # LibreTranslate 基于开源 Argos Translate；公共实例可能限流或临时不可用。
-    endpoints = (
-        "https://translate.argosopentech.com/translate",
-        "https://libretranslate.de/translate",
-        "https://translate.mentality.rip/translate",
-        "https://trans.zillyhuhn.com/translate",
-    )
-    body = json.dumps({
-        "q": source,
-        "source": "en",
-        "target": "zh",
-        "format": "text",
-    }, ensure_ascii=False).encode("utf-8")
-
-    for endpoint in endpoints:
-        try:
-            request = urllib.request.Request(
-                endpoint,
-                data=body,
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "TheDivision2-Daily-Loot/1.0",
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(request, timeout=8) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            translated = str(payload.get("translatedText") or "").strip()
-            if translated and translated.lower() != source.lower():
-                return translated
-        except Exception:
-            continue
-
+    helper = PROJECT_ROOT / "scripts" / "translate_maintenance.js"
+    try:
+        result = subprocess.run(
+            ["node", str(helper)],
+            input=source,
+            text=True,
+            capture_output=True,
+            timeout=35,
+            check=False,
+        )
+        translated = (result.stdout or "").strip()
+        if result.returncode == 0 and translated and translated.lower() != source.lower():
+            return translated
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     return "中文翻译暂不可用。"
 
 
