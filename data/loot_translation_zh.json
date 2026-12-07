@@ -2,6 +2,7 @@
   "description": "从切换数据源前的每日掉落 JSON 保存的中文对照；中文键对应英文原名。",
   "labels_en": {
     "专注连队": "Concentrated Company",
+    "战地将军": "Field General",
     "闪亮猴子装备": "Shiny Monkey Gear",
     "枪套": "Holster",
     "再铸者": "Refactor",
