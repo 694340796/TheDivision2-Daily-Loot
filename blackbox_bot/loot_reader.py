@@ -83,6 +83,27 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
     return -MAINTENANCE_FUTURE_SKEW_SECONDS <= age <= MAINTENANCE_MAX_AGE_SECONDS
 
 
+def translate_announcement_to_chinese(text: object) -> str:
+    """翻译公告为简体中文；失败时不显示英文原文。"""
+    source = clean_text(text)
+    if not source:
+        return "暂无公告内容。"
+    try:
+        import urllib.parse
+        import urllib.request
+        query = urllib.parse.urlencode({"client": "gtx", "sl": "auto", "tl": "zh-CN", "dt": "t", "q": source})
+        request = urllib.request.Request(
+            "https://translate.googleapis.com/translate_a/single?" + query,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(request, timeout=8) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        translated = "".join(str(part[0]) for part in payload[0] if isinstance(part, list) and part and part[0]).strip()
+        return translated or "中文翻译暂不可用。"
+    except Exception:
+        return "中文翻译暂不可用。"
+
+
 def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
     modules = [
         {"type": "header", "content": {"type": "plain-text", "text": "🛠️ SHD  |  服务器维护"}},
@@ -127,6 +148,8 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
 
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
     modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
+    translated = translate_announcement_to_chinese(maintenance.get("announcement", ""))
+    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\\n\\n" + translated}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
