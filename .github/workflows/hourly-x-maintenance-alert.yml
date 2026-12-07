@@ -48,4 +48,19 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update hourly X maintenance deduplication state"
-          git push
+          # 其他工作流或仓库更新可能先推送，先同步再推送；最多重试 3 次。
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              echo "::error::Rebase conflict while updating maintenance deduplication state."
+              git rebase --abort || true
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt/3); retrying after fetching latest main."
+            sleep 2
+          done
+          echo "::error::Could not push maintenance state after 3 attempts."
+          exit 1
