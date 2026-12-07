@@ -13,7 +13,8 @@ from urllib.parse import quote
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "全境封锁2恶化掉落" / "每日掉落.json"
 MAINTENANCE_PATH = PROJECT_ROOT / "data" / "server_maintenance.json"
-ICON_BASE_URL = "https://agenthub.fans/assets/db/img/"
+ICON_BASE_URL = "https://raw.githubusercontent.com/694340796/TheDivision2-Daily-Loot/main/ico/"
+ICON_DIR = PROJECT_ROOT / "ico"
 BEIJING = ZoneInfo("Asia/Shanghai")
 MAINTENANCE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
 MAINTENANCE_FUTURE_SKEW_SECONDS = 10 * 60
@@ -50,11 +51,16 @@ def pick(record: dict, *keys: str, default: str = "未知") -> str:
 
 
 def resolve_icon_url(icons: dict, loot: str) -> str | None:
-    """仅使用每日 JSON icons 精确映射，不搜索、不猜测图标。"""
-    filename = icons.get(loot)
-    if not isinstance(filename, str) or not filename.strip():
-        return None
-    return ICON_BASE_URL + quote(filename.strip().lstrip("/"), safe="/._-")
+    """优先使用仓库 ico/ 中与掉落名称对应的本地图标。"""
+    candidates = [f"{loot}.png", f"{loot}.webp", f"{loot}.jpg"]
+    mapped = icons.get(loot)
+    if isinstance(mapped, str) and mapped.strip():
+        candidates.append(Path(mapped.strip()).name)
+
+    for filename in candidates:
+        if (ICON_DIR / filename).is_file():
+            return ICON_BASE_URL + quote(filename, safe="._-")
+    return None
 
 
 def next_beijing_16_timestamp() -> int:
