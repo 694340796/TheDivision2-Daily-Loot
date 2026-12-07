@@ -6,9 +6,11 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -34,10 +36,20 @@ def load_json(path: Path, default):
         return json.load(stream)
 
 
+def canonical_post_id(post: dict) -> str | None:
+    """从 X 或 RSS 镜像链接提取原始推文 ID，避免同一推文因镜像 URL 不同而重复发送。"""
+    url = str(post.get("url") or "").strip()
+    match = re.search(r"/status/(\d+)", url)
+    if match:
+        return match.group(1)
+    return None
+
+
 def key_for(post: dict) -> str:
-    value = str(post.get("url") or "").strip()
-    if not value:
-        value = f"{post.get('posted_at')}|{post.get('text', '')}"
+    post_id = canonical_post_id(post)
+    value = f"x-status:{post_id}" if post_id else (
+        f"{post.get('posted_at')}|{post.get('text', '')}"
+    )
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
@@ -92,10 +104,13 @@ def main() -> None:
         log.info("RSS 可访问，但最近 5 天没有维护公告。")
         return
 
+    # 同一 X 推文可能经多个 RSS 镜像返回，URL（x.com、nitter 等）不同但 status ID 相同。
     unique_posts = {}
     for item in posts:
-        identity = item.get("url") or f"{item.get('posted_at')}|{item.get('text', '')}"
-        unique_posts[identity] = item
+        identity = canonical_post_id(item) or item.get("url") or f"{item.get('posted_at')}|{item.get('text', '')}"
+        # 优先保留原始 X 链接；否则保留首个镜像链接。
+        if identity not in unique_posts or "x.com/" in str(item.get("url", "")):
+            unique_posts[identity] = item
     posts = list(unique_posts.values())
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
 
@@ -113,7 +128,7 @@ def main() -> None:
 
         post_key = key_for(post)
         if post_key in sent:
-            log.info("跳过已成功发送过的维护公告：%s", post.get("url", ""))
+            log.info("跳过已成功发送过的维护公告（推文ID=%s）：%s", canonical_post_id(post) or "unknown", post.get("url", ""))
             continue
 
         start_at, source_zone = parse_start(post.get("text", ""), posted)
@@ -147,9 +162,6 @@ def main() -> None:
 
         try:
             bot.send_card(room_id, channel_info, message)
-            sent.add(post_key)
-            sent_keys.append(post_key)
-            sent_count += 1
             log.info(
                 "维护公告已发送到黑盒 Bot：posted=%s start=%s duration=%s end=%s url=%s",
                 maintenance["post_date_beijing"], maintenance["maintenance_start_beijing"],
@@ -159,6 +171,12 @@ def main() -> None:
         except Exception:
             failures += 1
             log.exception("黑盒 Bot 维护公告推送失败：%s", post.get("url", ""))
+            continue
+
+        # 仅成功发送后记录去重键；同时更新内存集合，避免本轮重复。
+        sent.add(post_key)
+        sent_keys.append(post_key)
+        sent_count += 1
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({
