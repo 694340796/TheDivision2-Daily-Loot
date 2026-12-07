@@ -86,9 +86,8 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 
 
 def announcement_body_without_date_time(text: object) -> str:
-    """从公告中移除日期/时间字段及时间表达式，保留其余正文供翻译。"""
-    value = str(text or "").replace("\r", "\n")
-    # RSS 标题和正文可能拼成同一行；移除日期时间片段，不整行丢弃。
+    """删除公告中的日期、时间及维护时长，只保留正文并保留原有换行。"""
+    value = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
     patterns = (
         r"(?i)\b(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|maintenance ends?|start time|end time|downtime|duration)\s*[:：-]?\s*",
         r"(?i)\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b",
@@ -97,14 +96,23 @@ def announcement_body_without_date_time(text: object) -> str:
         r"\b\d{1,2}\s*(?:AM|PM)\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\b",
         r"(?i)\b(?:for|lasting)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b",
     )
-    for pattern in patterns:
-        value = re.sub(pattern, " ", value)
-    return clean_text(value)
+    lines = []
+    for line in value.split("\n"):
+        cleaned = line
+        for pattern in patterns:
+            cleaned = re.sub(pattern, " ", cleaned)
+        cleaned = re.sub(r"[ \t]+", " ", cleaned).strip(" \t-–—:;")
+        # 去掉清理后只剩标点/空白的行；其余行保留原有行序和换行。
+        if cleaned and re.search(r"[A-Za-z\u4e00-\u9fff]", cleaned):
+            lines.append(cleaned)
+        elif not cleaned:
+            lines.append("")
+    return "\n".join(lines).strip()
 
 
 def translate_announcement_to_chinese(text: object) -> str:
     """沿用用户提供的 LibreTranslate 实例目录 + 备用实例的翻译方式。"""
-    source = clean_text(text)
+    source = str(text or "").strip()
     if not source:
         return "暂无公告内容。"
 
