@@ -84,67 +84,39 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 
 
 def translate_announcement_to_chinese(text: object) -> str:
-    """按顺序尝试多个免 API Key 翻译服务；失败时不显示英文原文。"""
+    """使用 LibreTranslate（热门开源翻译 API 项目）的多个公共实例依次翻译。"""
     source = clean_text(text)
     if not source:
         return "暂无公告内容。"
 
-    import urllib.parse
     import urllib.request
 
-    # 1) MyMemory：免费额度有限，优先尝试。
-    try:
-        query = urllib.parse.urlencode({
-            "q": source, "langpair": "en|zh-CN", "mt": "1",
-        })
-        request = urllib.request.Request(
-            "https://api.mymemory.translated.net/get?" + query,
-            headers={"User-Agent": "TheDivision2-Daily-Loot/1.0"},
-        )
-        with urllib.request.urlopen(request, timeout=7) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        translated = str(payload.get("responseData", {}).get("translatedText") or "").strip()
-        if int(payload.get("responseStatus", 0)) == 200 and translated and translated.lower() != source.lower():
-            return translated
-    except Exception:
-        pass
-
-    # 2) Google Translate 非官方网页接口。
-    try:
-        query = urllib.parse.urlencode({
-            "client": "gtx", "sl": "auto", "tl": "zh-CN", "dt": "t", "q": source,
-        })
-        request = urllib.request.Request(
-            "https://translate.googleapis.com/translate_a/single?" + query,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        with urllib.request.urlopen(request, timeout=7) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        translated = "".join(
-            str(part[0]) for part in payload[0]
-            if isinstance(part, list) and part and part[0]
-        ).strip()
-        if translated and translated.lower() != source.lower():
-            return translated
-    except Exception:
-        pass
-
-    # 3) LibreTranslate 公共实例（社区运行，可能限流或失效）。
-    for endpoint in (
-        "https://libretranslate.de/translate",
+    # LibreTranslate 基于开源 Argos Translate；公共实例可能限流或临时不可用。
+    endpoints = (
         "https://translate.argosopentech.com/translate",
-    ):
+        "https://libretranslate.de/translate",
+        "https://translate.mentality.rip/translate",
+        "https://trans.zillyhuhn.com/translate",
+    )
+    body = json.dumps({
+        "q": source,
+        "source": "en",
+        "target": "zh",
+        "format": "text",
+    }, ensure_ascii=False).encode("utf-8")
+
+    for endpoint in endpoints:
         try:
-            body = urllib.parse.urlencode({
-                "q": source, "source": "en", "target": "zh", "format": "text",
-            }).encode("utf-8")
             request = urllib.request.Request(
-                endpoint, data=body,
-                headers={"Content-Type": "application/x-www-form-urlencoded",
-                         "User-Agent": "TheDivision2-Daily-Loot/1.0"},
+                endpoint,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "TheDivision2-Daily-Loot/1.0",
+                },
                 method="POST",
             )
-            with urllib.request.urlopen(request, timeout=7) as response:
+            with urllib.request.urlopen(request, timeout=8) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             translated = str(payload.get("translatedText") or "").strip()
             if translated and translated.lower() != source.lower():
