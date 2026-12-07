@@ -85,28 +85,20 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 
 
 def announcement_body_without_date_time(text: object) -> str:
-    """去掉原公告中的日期、时间和时长信息，只保留需要翻译的说明正文。"""
-    raw = str(text or "").replace("\r", "")
-    kept = []
-    date_time_line = re.compile(
-        r"(?:\bdate\b|\bposted\b|\bpublished\b|\btime\b|"
-        r"\bmaintenance (?:starts?|begins?|ends?|date|time)\b|"
-        r"\bdowntime\b|\bduration\b|"
-        r"\b\\d{1,2}:\\d{2}\b|"
-        r"\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\b|"
-        r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
-        r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|"
-        r"dec(?:ember)?)\\s+\\d{1,2}(?:,?\\s+\\d{4})?\b)",
-        re.IGNORECASE,
+    """从公告中移除日期/时间字段及时间表达式，保留其余正文供翻译。"""
+    value = str(text or "").replace("\r", "\n")
+    # RSS 标题和正文可能被拼成同一行，因此移除匹配片段而不是整行。
+    patterns = (
+        r"(?i)\\b(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|maintenance ends?|start time|end time|downtime|duration)\\s*[:：-]?\\s*",
+        r"(?i)\\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b",
+        r"\\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\\b",
+        r"\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)?\\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)?\\b",
+        r"\\b\\d{1,2}\\s*(?:AM|PM)\\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\\b",
+        r"(?i)\\b(?:for|lasting)\\s+\\d+(?:\\.\\d+)?\\s*(?:hours?|hrs?|minutes?|mins?)\\b",
     )
-    for line in raw.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if date_time_line.search(stripped):
-            continue
-        kept.append(stripped)
-    return clean_text(" ".join(kept))
+    for pattern in patterns:
+        value = re.sub(pattern, " ", value)
+    return clean_text(value)
 
 
 def translate_announcement_to_chinese(text: object) -> str:
