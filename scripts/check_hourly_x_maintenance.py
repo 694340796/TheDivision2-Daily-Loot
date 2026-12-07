@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""由 Cloudflare Worker 每小时触发：检查 @TheDivisionGame 最近一小时维护公告并推送到黑盒 Bot。"""
+"""由 Cloudflare Worker 每小时触发：检查 @TheDivisionGame 最近 5 天维护公告并推送到黑盒 Bot。"""
 from __future__ import annotations
 
 import hashlib
@@ -7,7 +7,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,10 +56,7 @@ def main() -> None:
 
     now = datetime.now(timezone.utc)
     now_beijing = now.astimezone(BEIJING)
-    window_start = now_beijing.replace(minute=5, second=0, microsecond=0)
-    if now_beijing < window_start:
-        window_start -= timedelta(hours=1)
-    log.info("本轮推文抓取窗口（北京时间）：%s 至 %s", window_start.isoformat(), now_beijing.isoformat())
+    log.info("本轮检查最近 %s 内的维护公告（北京时间）：%s", MAX_POST_AGE, now_beijing.isoformat())
 
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
@@ -100,8 +97,8 @@ def main() -> None:
         identity = item.get("url") or f"{item.get('posted_at')}|{item.get('text', '')}"
         unique_posts[identity] = item
     posts = list(unique_posts.values())
-
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
+
     sent_keys = list(state.get("sent_post_keys", []))
     sent_count = 0
     failures = 0
@@ -113,16 +110,15 @@ def main() -> None:
         if posted.tzinfo is None:
             posted = posted.replace(tzinfo=timezone.utc)
         posted = posted.astimezone(BEIJING)
-        if posted < window_start or posted > now_beijing:
+
+        post_key = key_for(post)
+        if post_key in sent:
+            log.info("跳过已成功发送过的维护公告：%s", post.get("url", ""))
             continue
 
         start_at, source_zone = parse_start(post.get("text", ""), posted)
         if start_at is None:
-            log.info("本条维护动态没有可解析的维护开始时间，不推送状态不明的卡片：%s", post.get("url", ""))
-            continue
-
-        post_key = key_for(post)
-        if post_key in sent:
+            log.info("本条维护动态没有可解析的维护开始时间，暂不推送：%s", post.get("url", ""))
             continue
 
         duration = parse_duration(post.get("text", ""))
