@@ -13,7 +13,7 @@ from urllib.parse import quote
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "全境封锁2恶化掉落" / "每日掉落.json"
 MAINTENANCE_PATH = PROJECT_ROOT / "data" / "server_maintenance.json"
-ICON_BASE_URL = "https://cdn.jsdelivr.net/gh/694340796/TheDivision2-Daily-Loot@main/ico/"
+ICON_BASE_URL = "https://v4.gh-proxy.org/https://raw.githubusercontent.com/694340796/TheDivision2-Daily-Loot/main/ico/"
 ICON_DIR = PROJECT_ROOT / "ico"
 BEIJING = ZoneInfo("Asia/Shanghai")
 MAINTENANCE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
