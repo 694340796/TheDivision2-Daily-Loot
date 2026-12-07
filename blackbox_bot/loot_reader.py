@@ -83,6 +83,30 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
     return -MAINTENANCE_FUTURE_SKEW_SECONDS <= age <= MAINTENANCE_MAX_AGE_SECONDS
 
 
+def announcement_body_without_date_time(text: object) -> str:
+    """移除公告中独立的日期/时间/维护时长行，保留需要翻译的正文。"""
+    raw = str(text or "").replace("\\r", "")
+    kept = []
+    date_time_line = re.compile(
+        r"^\\s*(?:"
+        r"(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|"
+        r"maintenance ends?|estimated downtime|downtime|duration|start time|end time)\\s*[:：-]"
+        r"|(?:\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4})"
+        r"|(?:\\d{4}[-/]\\d{1,2}[-/]\\d{1,2})"
+        r"|(?:\\d{1,2}:\\d{2}\\s*(?:UTC|GMT|PT|ET|CT|MT|CET|CEST)?)"
+        r")\\s*$",
+        re.IGNORECASE,
+    )
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if date_time_line.match(stripped):
+            continue
+        kept.append(stripped)
+    return clean_text(" ".join(kept))
+
+
 def translate_announcement_to_chinese(text: object) -> str:
     """使用 LibreTranslate（热门开源翻译 API 项目）的多个公共实例依次翻译。"""
     source = clean_text(text)
@@ -171,7 +195,7 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
 
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
     modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
-    translated = translate_announcement_to_chinese(maintenance.get("announcement", ""))
+    announcement_body = announcement_body_without_date_time(maintenance.get("announcement", ""))\n    translated = translate_announcement_to_chinese(announcement_body)
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**维护公告（中文）**\\n\\n" + translated}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
