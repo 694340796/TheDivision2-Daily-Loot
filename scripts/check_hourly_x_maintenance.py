@@ -8,9 +8,8 @@ import logging
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -19,13 +18,15 @@ if str(ROOT) not in sys.path:
 from blackbox_bot.heychat_client import HeychatBot
 from blackbox_bot.loot_reader import build_maintenance_card
 from scripts.fetch_server_maintenance import (
-    BEIJING, FEEDS, MAX_FUTURE_SKEW, MAX_POST_AGE,
+    BEIJING, FEEDS, MAX_FUTURE_SKEW,
     fetch_feed, parse_duration, parse_start, format_duration,
 )
 
 STATE = ROOT / "data" / "hourly_x_maintenance_state.json"
 SUBSCRIPTION = ROOT / "data" / "blackbox_subscription.json"
 MAX_KEYS = 500
+# 本工作流按最近 5 天检查；不要依赖 fetch_server_maintenance.py 的其他工作流默认值。
+HOURLY_POST_MAX_AGE = timedelta(days=5)
 log = logging.getLogger("hourly-x-maintenance")
 
 
@@ -68,7 +69,7 @@ def main() -> None:
 
     now = datetime.now(timezone.utc)
     now_beijing = now.astimezone(BEIJING)
-    log.info("本轮检查最近 %s 内的维护公告（北京时间）：%s", MAX_POST_AGE, now_beijing.isoformat())
+    log.info("本轮检查最近 5 天内的维护公告（北京时间）：%s", now_beijing.isoformat())
 
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
@@ -87,7 +88,7 @@ def main() -> None:
                     continue
                 posted = posted.astimezone(BEIJING)
                 age = now_beijing - posted
-                if age < -MAX_FUTURE_SKEW or age > MAX_POST_AGE:
+                if age < -MAX_FUTURE_SKEW or age > HOURLY_POST_MAX_AGE:
                     continue
                 fresh.append(post)
             if fresh:
@@ -137,7 +138,10 @@ def main() -> None:
             continue
 
         duration = parse_duration(post.get("text", ""))
-        end_ts = int(start_at.timestamp() + duration) if duration is not None else None
+        if duration is None:
+            log.info("公告未提供可解析的维护时长，无法生成结束倒计时，暂不发送：%s", post.get("url", ""))
+            continue
+        end_ts = int(start_at.timestamp() + duration)
         maintenance = {
             "source_account": "@TheDivisionGame",
             "status": "announcement_found",
@@ -149,7 +153,7 @@ def main() -> None:
             "duration_seconds": duration,
             "duration_text": format_duration(duration),
             "countdown_end_time": end_ts,
-            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M") if end_ts is not None else None,
+            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
             "announcement": post.get("text", ""),
             "post_url": post.get("url", ""),
             "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
