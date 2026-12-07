@@ -86,27 +86,37 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
 
 
 def announcement_body_without_date_time(text: object) -> str:
-    """删除公告中的日期、时间及维护时长，只保留正文并保留原有换行。"""
+    """剔除 X 公告的字幕样式、日期/时长标题，只保留维护正文并保留换行。"""
     value = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
+    value = re.sub(r"\{\\[^}]*\}", "", value)
+    value = re.sub(r"\\N", "\n", value)
+
+    # 从“维护将包括”正文起始处切掉前面的重复日期、时长等标题。
+    marker = re.search(
+        r"(?i)(?:maintenance\s+(?:will\s+)?include(?:s|d)?|maintenance\s+includes?|维护(?:内容)?将包括|本次维护将包括)\s*[:：]?",
+        value,
+    )
+    if marker:
+        value = "🔸本次维护将包括：\n" + value[marker.end():]
+
+    # 删除日期、时间及维护时长片段，不删除正文整行。
     patterns = (
-        r"(?i)\b(?:date|posted|published|maintenance date|maintenance starts?|maintenance begins?|maintenance ends?|start time|end time|downtime|duration)\s*[:：-]?\s*",
         r"(?i)\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b",
         r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b",
         r"\b\d{1,2}:\d{2}\s*(?:AM|PM)?\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)?\b",
         r"\b\d{1,2}\s*(?:AM|PM)\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\b",
-        r"(?i)\b(?:for|lasting)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b",
+        r"(?i)\b(?:for|lasting|estimated)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b",
+        r"(?i)\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s*[,、]\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))*\b",
     )
+    for pattern in patterns:
+        value = re.sub(pattern, "", value)
+
     lines = []
     for line in value.split("\n"):
-        cleaned = line
-        for pattern in patterns:
-            cleaned = re.sub(pattern, " ", cleaned)
-        cleaned = re.sub(r"[ \t]+", " ", cleaned).strip(" \t-–—:;")
-        # 去掉清理后只剩标点/空白的行；其余行保留原有行序和换行。
-        if cleaned and re.search(r"[A-Za-z\u4e00-\u9fff]", cleaned):
-            lines.append(cleaned)
-        elif not cleaned:
-            lines.append("")
+        line = re.sub(r"^\s*[-*•]\s*", "- ", line)
+        line = re.sub(r"[ \t]+", " ", line).strip()
+        if line:
+            lines.append(line)
     return "\n".join(lines).strip()
 
 
