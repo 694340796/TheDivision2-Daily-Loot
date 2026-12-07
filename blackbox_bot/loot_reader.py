@@ -89,14 +89,14 @@ def announcement_body_without_date_time(text: object) -> str:
     raw = str(text or "").replace("\r", "")
     kept = []
     date_time_line = re.compile(
-        r"(?:\\bdate\\b|\\bposted\\b|\\bpublished\\b|\\btime\\b|"
-        r"\\bmaintenance (?:starts?|begins?|ends?|date|time)\\b|"
-        r"\\bdowntime\\b|\\bduration\\b|"
-        r"\\b\\d{1,2}:\\d{2}\\b|"
-        r"\\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\\b|"
-        r"\\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+        r"(?:\bdate\b|\bposted\b|\bpublished\b|\btime\b|"
+        r"\bmaintenance (?:starts?|begins?|ends?|date|time)\b|"
+        r"\bdowntime\b|\bduration\b|"
+        r"\b\\d{1,2}:\\d{2}\b|"
+        r"\b\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}\b|"
+        r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
         r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|"
-        r"dec(?:ember)?)\\s+\\d{1,2}(?:,?\\s+\\d{4})?\\b)",
+        r"dec(?:ember)?)\\s+\\d{1,2}(?:,?\\s+\\d{4})?\b)",
         re.IGNORECASE,
     )
     for line in raw.splitlines():
@@ -110,28 +110,73 @@ def announcement_body_without_date_time(text: object) -> str:
 
 
 def translate_announcement_to_chinese(text: object) -> str:
-    """通过 translation.js 统一调用 Google/Bing 等网页翻译接口。"""
+    """沿用用户提供的 LibreTranslate 实例目录 + 备用实例的翻译方式。"""
     source = clean_text(text)
     if not source:
         return "暂无公告内容。"
 
-    import subprocess
+    import urllib.error
+    import urllib.request
 
-    helper = PROJECT_ROOT / "scripts" / "translate_maintenance.js"
+    directory_url = "https://raw.githubusercontent.com/shadersmods/libretranslate-remote-database/main/data/open.json"
+    fallback_urls = ["https://127903.xyz"]
+    instances = []
     try:
-        result = subprocess.run(
-            ["node", str(helper)],
-            input=source,
-            text=True,
-            capture_output=True,
-            timeout=35,
-            check=False,
+        request = urllib.request.Request(
+            directory_url,
+            headers={"Accept": "application/json", "User-Agent": "TheDivision2-MaintenanceBot/1.0"},
         )
-        translated = (result.stdout or "").strip()
-        if result.returncode == 0 and translated and translated.lower() != source.lower():
-            return translated
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+        with urllib.request.urlopen(request, timeout=10) as response:
+            directory = json.loads(response.read().decode("utf-8"))
+        checked_at = datetime.fromisoformat(
+            str(directory.get("generated_at") or directory.get("checked_at") or "").replace("Z", "+00:00")
+        )
+        if (datetime.now(checked_at.tzinfo) - checked_at).total_seconds() <= 48 * 3600:
+            for item in directory.get("instances", []):
+                url = str(item.get("url") or "").rstrip("/")
+                languages = item.get("languages") or []
+                english = next((lang for lang in languages if lang.get("code") == "en"), {})
+                targets = english.get("targets") or []
+                target = "zh-Hans" if "zh-Hans" in targets else ("zh" if "zh" in targets else None)
+                if url.startswith("https://") and target:
+                    instances.append((url, target))
+    except Exception as exc:
+        logging.warning("LibreTranslate 实例目录不可用：%s", exc)
+
+    for url in fallback_urls:
+        if url.startswith("https://"):
+            instances.append((url.rstrip("/"), "zh-Hans"))
+
+    seen = set()
+    for base_url, target in instances:
+        if base_url in seen:
+            continue
+        seen.add(base_url)
+        try:
+            body = json.dumps({
+                "q": source,
+                "source": "en",
+                "target": target,
+                "format": "text",
+            }, ensure_ascii=False).encode("utf-8")
+            request = urllib.request.Request(
+                base_url + "/translate",
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "TheDivision2-MaintenanceBot/1.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=12) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            translated = str(payload.get("translatedText") or "").strip()
+            if translated and translated.lower() != source.lower():
+                return translated
+        except Exception as exc:
+            logging.warning("LibreTranslate 实例翻译失败（%s）：%s", base_url, exc)
+
     return "中文翻译暂不可用。"
 
 
