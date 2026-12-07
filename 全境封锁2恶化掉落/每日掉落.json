@@ -12,14 +12,14 @@
     },
     {
       "mission": "罗斯福岛",
-      "loot": "技能插件",
+      "loot": "技能模块",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
       "loot_en": "Skill Mods"
     },
     {
       "mission": "疾管局总部",
-      "loot": "装备插件",
+      "loot": "装备模块",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
       "loot_en": "Gear Mods"
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-07T10:58:04+08:00"
+  "_github_fetched_at": "2026-12-07T11:02:25+08:00"
 }
