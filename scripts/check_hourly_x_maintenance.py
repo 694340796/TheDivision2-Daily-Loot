@@ -73,6 +73,7 @@ def main() -> None:
 
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
+    sent_post_dates = set(state.get("sent_post_dates", []))
     errors = []
     reachable = False
     posts = []
@@ -116,6 +117,7 @@ def main() -> None:
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
 
     sent_keys = list(state.get("sent_post_keys", []))
+    sent_dates = list(state.get("sent_post_dates", []))
     sent_count = 0
     failures = 0
 
@@ -128,6 +130,10 @@ def main() -> None:
         posted = posted.astimezone(BEIJING)
 
         post_key = key_for(post)
+        post_date = posted.strftime("%Y-%m-%d")
+        if post_date in sent_post_dates:
+            log.info("跳过同一 X 发布日期已发送过的维护公告（发布日期=%s）：%s", post_date, post.get("url", ""))
+            continue
         if post_key in sent:
             log.info("跳过已成功发送过的维护公告（推文ID=%s）：%s", canonical_post_id(post) or "unknown", post.get("url", ""))
             continue
@@ -180,11 +186,14 @@ def main() -> None:
         # 仅成功发送后记录去重键；同时更新内存集合，避免本轮重复。
         sent.add(post_key)
         sent_keys.append(post_key)
+        sent_post_dates.add(post_date)
+        sent_dates.append(post_date)
         sent_count += 1
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({
         "sent_post_keys": sent_keys[-MAX_KEYS:],
+        "sent_post_dates": sent_dates[-MAX_KEYS:],
         "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
