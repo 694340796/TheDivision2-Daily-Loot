@@ -205,7 +205,7 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
         {"type": "header", "content": {"type": "plain-text", "text": "🛠️ SHD  |  服务器维护"}},
     ]
 
-    # 只在公告仍有效且预计维护结束时间尚未到达时显示维护倒计时。
+    # 每日掉落推送不发送倒计时组件，避免每日推送重新刷新维护倒计时。
     end_ts = maintenance.get("countdown_end_time")
     if (
         not is_recent_maintenance(maintenance, now_ts)
@@ -221,29 +221,18 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
     start_text = maintenance.get("maintenance_start_beijing") or "未公布"
     end_text = maintenance.get("maintenance_end_beijing")
 
-    end_ts = int(end_ts)
     if isinstance(start_ts, (int, float)) and int(start_ts) > now_ts:
-        start_ts = int(start_ts)
-        details = (
-            f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
-            f"⏰ **预计维护开始：** {start_text}（北京时间）\n\n"
-            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
-            + f"⌛ **预计维护时长：** {duration}"
-        )
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离维护开始**"}]})
-        modules.append({"type": "countdown", "mode": "default", "end_time": start_ts})
+        start_label = "预计维护开始"
     else:
-        details = (
-            f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
-            f"⏰ **维护开始时间：** {start_text}（北京时间）\n\n"
-            + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
-            + f"⌛ **预计维护时长：** {duration}"
-        )
-        modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
+        start_label = "维护开始时间"
 
-    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": "**距离预计维护结束**"}]})
-    modules.append({"type": "countdown", "mode": "default", "end_time": end_ts})
+    details = (
+        f"🗓️ **发帖日期：** {post_date}（北京时间）\\n\\n"
+        f"⏰ **{start_label}：** {start_text}（北京时间）\\n\\n"
+        + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\\n\\n" if end_text else "")
+        + f"⌛ **预计维护时长：** {duration}"
+    )
+    modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
