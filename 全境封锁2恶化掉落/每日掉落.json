@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-07",
+  "snapshot_date": "2026-12-08",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
-      "mission": "华尔街",
-      "loot": "火绳枪军火公司",
+      "mission": "搁浅油轮",
+      "loot": "5.11 战术",
       "category": "装备组",
-      "mission_en": "Wall Street",
-      "loot_en": "Brazos de Arcabuz"
+      "mission_en": "Stranded Tanker",
+      "loot_en": "5.11 Tactical"
     },
     {
-      "mission": "罗斯福岛",
-      "loot": "彼得罗夫防御集团",
+      "mission": "观点博物馆",
+      "loot": "破碎点",
       "category": "装备组",
-      "mission_en": "Roosevelt Island",
-      "loot_en": "Petrov Defense Group"
+      "mission_en": "ViewPoint Museum",
+      "loot_en": "Breaking Point"
+    },
+    {
+      "mission": "杰弗逊贸易中心",
+      "loot": "骑士",
+      "category": "装备组",
+      "mission_en": "Jefferson Trade Center",
+      "loot_en": "Cavalier"
+    },
+    {
+      "mission": "银行总部",
+      "loot": "先驱工业",
+      "category": "装备组",
+      "mission_en": "Bank Headquarters",
+      "loot_en": "Uzina Getica"
     },
     {
       "mission": "疾管局总部",
-      "loot": "天命防御公司",
+      "loot": "枪套",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Providence Defense"
-    },
-    {
-      "mission": "航空航天博物馆",
-      "loot": "突击步枪",
-      "category": "武器类型",
-      "mission_en": "Air & Space Museum",
-      "loot_en": "Assault Rifle"
-    },
-    {
-      "mission": "区域联盟体育馆",
-      "loot": "固线链接",
-      "category": "装备组",
-      "mission_en": "District Union Arena",
-      "loot_en": "Hard Wired"
+      "loot_en": "Holster"
     }
   ],
   "vendor": [
     [
-      "2026-12-07",
+      "2026-12-08",
       "武器",
-      "射手步枪"
+      "步枪"
     ],
     [
-      "2026-12-07",
+      "2026-12-08",
       "装备",
-      "枪套"
+      "胸甲"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-08T08:45:06+08:00"
+  "_github_fetched_at": "2026-12-08T16:03:03+08:00"
 }
