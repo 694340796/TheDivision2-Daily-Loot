@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-08",
+  "snapshot_date": "2026-12-09",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "搁浅油轮",
-      "loot": "5.11 战术",
+      "loot": "奥提兹：燃烬",
       "category": "装备组",
       "mission_en": "Stranded Tanker",
-      "loot_en": "5.11 Tactical"
+      "loot_en": "Ortiz Exuro"
     },
     {
       "mission": "观点博物馆",
-      "loot": "破碎点",
+      "loot": "中国光能工业公司",
       "category": "装备组",
       "mission_en": "ViewPoint Museum",
-      "loot_en": "Breaking Point"
+      "loot_en": "China Light Industries"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "骑士",
+      "loot": "彼得罗夫防御集团",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Cavalier"
+      "loot_en": "Petrov Defense Group"
     },
     {
       "mission": "银行总部",
-      "loot": "先驱工业",
+      "loot": "雪绒花 GPz",
       "category": "装备组",
       "mission_en": "Bank Headquarters",
-      "loot_en": "Uzina Getica"
+      "loot_en": "Edelweiss GPz"
     },
     {
       "mission": "疾管局总部",
-      "loot": "枪套",
+      "loot": "庇护",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Holster"
+      "loot_en": "Aegis"
     }
   ],
   "vendor": [
     [
-      "2026-12-08",
+      "2026-12-09",
       "武器",
-      "步枪"
+      "霰弹枪"
     ],
     [
-      "2026-12-08",
+      "2026-12-09",
       "装备",
-      "胸甲"
+      "枪套"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-08T16:03:03+08:00"
+  "_github_fetched_at": "2026-12-09T16:03:05+08:00"
 }
