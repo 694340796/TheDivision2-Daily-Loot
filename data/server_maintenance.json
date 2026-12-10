@@ -12,6 +12,6 @@
   "maintenance_end_beijing": null,
   "announcement": "The maintenance has been completed! https://x.com/i/article/2129913209800839168 The maintenance has been completed! https://x.com/i/article/2129913209800839168",
   "post_url": "https://x.com/TheDivisionGame/status/2129914922846847237",
-  "fetched_at_beijing": "2026-12-09T16:03:05+08:00",
+  "fetched_at_beijing": "2026-12-10T16:03:04+08:00",
   "parser_note": "只接受最近 5 天内的公告；支持相对发布时间和明确时区的绝对时间。没有明确维护时长时不生成结束倒计时。"
 }

@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-09",
+  "snapshot_date": "2026-12-10",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "搁浅油轮",
-      "loot": "奥提兹：燃烬",
+      "loot": "面具",
       "category": "装备组",
       "mission_en": "Stranded Tanker",
-      "loot_en": "Ortiz Exuro"
+      "loot_en": "Mask"
     },
     {
       "mission": "观点博物馆",
-      "loot": "中国光能工业公司",
-      "category": "装备组",
-      "mission_en": "ViewPoint Museum",
-      "loot_en": "China Light Industries"
-    },
-    {
-      "mission": "杰弗逊贸易中心",
       "loot": "彼得罗夫防御集团",
       "category": "装备组",
-      "mission_en": "Jefferson Trade Center",
+      "mission_en": "ViewPoint Museum",
       "loot_en": "Petrov Defense Group"
     },
     {
+      "mission": "杰弗逊贸易中心",
+      "loot": "市区前哨",
+      "category": "装备组",
+      "mission_en": "Jefferson Trade Center",
+      "loot_en": "Urban Lookout"
+    },
+    {
       "mission": "银行总部",
-      "loot": "雪绒花 GPz",
+      "loot": "阿尔卑斯山峰军事",
       "category": "装备组",
       "mission_en": "Bank Headquarters",
-      "loot_en": "Edelweiss GPz"
+      "loot_en": "Alps Summit Armaments"
     },
     {
       "mission": "疾管局总部",
-      "loot": "庇护",
+      "loot": "哈瑙公司",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Aegis"
+      "loot_en": "Hana-U Corporation"
     }
   ],
   "vendor": [
     [
-      "2026-12-09",
+      "2026-12-10",
       "武器",
-      "霰弹枪"
+      "射手步枪"
     ],
     [
-      "2026-12-09",
+      "2026-12-10",
       "装备",
-      "枪套"
+      "面具"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-09T16:03:05+08:00"
+  "_github_fetched_at": "2026-12-10T16:03:04+08:00"
 }
