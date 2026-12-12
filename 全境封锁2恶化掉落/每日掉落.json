@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-11",
+  "snapshot_date": "2026-12-12",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "搁浅油轮",
-      "loot": "芬里斯集团公司",
+      "loot": "贝尔斯通军火",
       "category": "装备组",
       "mission_en": "Stranded Tanker",
-      "loot_en": "Fenris Group AB"
+      "loot_en": "Belstone Armory"
     },
     {
       "mission": "观点博物馆",
-      "loot": "冲锋枪",
-      "category": "武器类型",
+      "loot": "破碎点",
+      "category": "装备组",
       "mission_en": "ViewPoint Museum",
-      "loot_en": "SMG"
+      "loot_en": "Breaking Point"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "射手步枪",
-      "category": "武器类型",
+      "loot": "骑士",
+      "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Marksman Rifle"
+      "loot_en": "Cavalier"
     },
     {
       "mission": "银行总部",
-      "loot": "战地将军",
+      "loot": "装配工",
       "category": "装备组",
       "mission_en": "Bank Headquarters",
-      "loot_en": "Field General"
+      "loot_en": "Rigger"
     },
     {
       "mission": "疾管局总部",
-      "loot": "手套",
+      "loot": "烈焰大炮",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Gloves"
+      "loot_en": "Hotshot"
     }
   ],
   "vendor": [
     [
-      "2026-12-11",
+      "2026-12-12",
       "武器",
-      "冲锋枪"
+      "突击步枪"
     ],
     [
-      "2026-12-11",
+      "2026-12-12",
       "装备",
-      "枪套"
+      "背包"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-11T16:20:50+08:00"
+  "_github_fetched_at": "2026-12-12T16:03:06+08:00"
 }
