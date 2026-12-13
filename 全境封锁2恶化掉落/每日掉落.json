@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-12",
+  "snapshot_date": "2026-12-13",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "搁浅油轮",
-      "loot": "贝尔斯通军火",
-      "category": "装备组",
-      "mission_en": "Stranded Tanker",
-      "loot_en": "Belstone Armory"
-    },
-    {
-      "mission": "观点博物馆",
       "loot": "破碎点",
       "category": "装备组",
-      "mission_en": "ViewPoint Museum",
+      "mission_en": "Stranded Tanker",
       "loot_en": "Breaking Point"
     },
     {
+      "mission": "观点博物馆",
+      "loot": "技能模块",
+      "category": "装备组",
+      "mission_en": "ViewPoint Museum",
+      "loot_en": "Skill Mods"
+    },
+    {
       "mission": "杰弗逊贸易中心",
-      "loot": "骑士",
+      "loot": "影子军团股份有限公司",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Cavalier"
+      "loot_en": "Grupo Sombra S.A."
     },
     {
       "mission": "银行总部",
-      "loot": "装配工",
+      "loot": "阿尔卑斯山峰军事",
       "category": "装备组",
       "mission_en": "Bank Headquarters",
-      "loot_en": "Rigger"
+      "loot_en": "Alps Summit Armaments"
     },
     {
       "mission": "疾管局总部",
-      "loot": "烈焰大炮",
+      "loot": "战地将军",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Hotshot"
+      "loot_en": "Field General"
     }
   ],
   "vendor": [
     [
-      "2026-12-12",
+      "2026-12-13",
       "武器",
-      "突击步枪"
+      "步枪"
     ],
     [
-      "2026-12-12",
+      "2026-12-13",
       "装备",
-      "背包"
+      "面具"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-12T16:03:06+08:00"
+  "_github_fetched_at": "2026-12-13T16:03:04+08:00"
 }
