@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-13",
+  "snapshot_date": "2026-12-14",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "搁浅油轮",
-      "loot": "破碎点",
+      "loot": "精密组件",
       "category": "装备组",
       "mission_en": "Stranded Tanker",
-      "loot_en": "Breaking Point"
+      "loot_en": "Measured Assembly"
     },
     {
       "mission": "观点博物馆",
-      "loot": "技能模块",
+      "loot": "毒蜥守卫队",
       "category": "装备组",
       "mission_en": "ViewPoint Museum",
-      "loot_en": "Skill Mods"
+      "loot_en": "Gila Guard"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "影子军团股份有限公司",
+      "loot": "哈瑙公司",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Grupo Sombra S.A."
+      "loot_en": "Hana-U Corporation"
     },
     {
       "mission": "银行总部",
-      "loot": "阿尔卑斯山峰军事",
+      "loot": "贝哲陶夫",
       "category": "装备组",
       "mission_en": "Bank Headquarters",
-      "loot_en": "Alps Summit Armaments"
+      "loot_en": "Badger Tuff"
     },
     {
       "mission": "疾管局总部",
-      "loot": "战地将军",
+      "loot": "市区前哨",
       "category": "装备组",
       "mission_en": "DCD Headquarters",
-      "loot_en": "Field General"
+      "loot_en": "Urban Lookout"
     }
   ],
   "vendor": [
     [
-      "2026-12-13",
+      "2026-12-14",
       "武器",
-      "步枪"
+      "手枪"
     ],
     [
-      "2026-12-13",
+      "2026-12-14",
       "装备",
-      "面具"
+      "手套"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-13T16:03:04+08:00"
+  "_github_fetched_at": "2026-12-14T16:03:04+08:00"
 }
