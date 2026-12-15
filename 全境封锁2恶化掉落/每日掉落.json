@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-14",
+  "snapshot_date": "2026-12-15",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
-      "mission": "搁浅油轮",
-      "loot": "精密组件",
+      "mission": "地下联通道公园",
+      "loot": "影子军团股份有限公司",
       "category": "装备组",
-      "mission_en": "Stranded Tanker",
-      "loot_en": "Measured Assembly"
+      "mission_en": "Pathway Park",
+      "loot_en": "Grupo Sombra S.A."
     },
     {
-      "mission": "观点博物馆",
-      "loot": "毒蜥守卫队",
+      "mission": "白橡木营地",
+      "loot": "奥提兹：恢复",
       "category": "装备组",
-      "mission_en": "ViewPoint Museum",
-      "loot_en": "Gila Guard"
+      "mission_en": "Camp White Oak",
+      "loot_en": "Ortiz: Reficere"
+    },
+    {
+      "mission": "华盛顿大酒店",
+      "loot": "女皇国际",
+      "category": "装备组",
+      "mission_en": "Grand Washington Hotel",
+      "loot_en": "Empress International"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "哈瑙公司",
+      "loot": "核心力量",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Hana-U Corporation"
+      "loot_en": "Core Strength"
     },
     {
-      "mission": "银行总部",
-      "loot": "贝哲陶夫",
+      "mission": "联邦急难地下碉堡",
+      "loot": "背包",
       "category": "装备组",
-      "mission_en": "Bank Headquarters",
-      "loot_en": "Badger Tuff"
-    },
-    {
-      "mission": "疾管局总部",
-      "loot": "市区前哨",
-      "category": "装备组",
-      "mission_en": "DCD Headquarters",
-      "loot_en": "Urban Lookout"
+      "mission_en": "Federal Emergency Bunker",
+      "loot_en": "Backpack"
     }
   ],
   "vendor": [
     [
-      "2026-12-14",
+      "2026-12-15",
       "武器",
-      "手枪"
+      "轻机枪"
     ],
     [
-      "2026-12-14",
+      "2026-12-15",
       "装备",
-      "手套"
+      "枪套"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-14T16:03:04+08:00"
+  "_github_fetched_at": "2026-12-15T16:03:08+08:00"
 }
