@@ -31,10 +31,19 @@ log = logging.getLogger("hourly-x-maintenance")
 
 
 def load_json(path: Path, default):
+    """读取 JSON；文件缺失、为空或损坏时回退默认值，避免状态文件阻断工作流。"""
     if not path.exists():
         return default
-    with path.open("r", encoding="utf-8-sig") as stream:
-        return json.load(stream)
+    try:
+        with path.open("r", encoding="utf-8-sig") as stream:
+            data = json.load(stream)
+        if not isinstance(data, dict):
+            log.warning("%s 根节点不是 JSON 对象，使用默认值", path)
+            return default
+        return data
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        log.warning("%s 读取失败（%s），本轮使用默认状态继续运行", path, exc)
+        return default
 
 
 def canonical_post_id(post: dict) -> str | None:
