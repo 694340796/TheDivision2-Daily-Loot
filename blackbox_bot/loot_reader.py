@@ -120,12 +120,28 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
         start_label = "维护开始时间"
 
     details = (
-        f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
-        f"⏰ **{start_label}：** {start_text}（北京时间）\n\n"
-        + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
+        f"🗓️ **发帖日期：** {post_date}（北京时间）\\n\\n"
+        f"⏰ **{start_label}：** {start_text}（北京时间）\\n\\n"
+        + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\\n\\n" if end_text else "")
         + f"⌛ **预计维护时长：** {duration}"
     )
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
+
+    # 使用 default 倒计时分别显示维护开始和结束；已过去的开始时间不再显示倒计时。
+    if isinstance(start_ts, (int, float)) and int(start_ts) > now_ts:
+        modules.append({
+            "type": "section",
+            "paragraph": [{"type": "markdown", "text": "⏰ **预计维护开始倒计时**"}],
+        })
+        modules.append({"type": "countdown", "mode": "default", "end_time": int(start_ts)})
+
+    if int(end_ts) > now_ts:
+        modules.append({
+            "type": "section",
+            "paragraph": [{"type": "markdown", "text": "🏁 **预计维护结束倒计时**"}],
+        })
+        modules.append({"type": "countdown", "mode": "default", "end_time": int(end_ts)})
+
     return {"type": "card", "border_color": "#F36B21", "size": "medium", "modules": modules}
 
 
