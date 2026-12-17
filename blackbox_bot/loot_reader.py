@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -92,112 +91,6 @@ def is_recent_maintenance(maintenance: dict, now_ts: int) -> bool:
         return False
     age = now_ts - int(timestamp)
     return -MAINTENANCE_FUTURE_SKEW_SECONDS <= age <= MAINTENANCE_MAX_AGE_SECONDS
-
-
-def announcement_body_without_date_time(text: object) -> str:
-    """剔除 X 公告的字幕样式、日期/时长标题，只保留维护正文并保留换行。"""
-    value = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
-    value = re.sub(r"\{\\[^}]*\}", "", value)
-    value = re.sub(r"\\N", "\n", value)
-
-    # 从“维护将包括”正文起始处切掉前面的重复日期、时长等标题。
-    marker = re.search(
-        r"(?i)(?:maintenance\s+(?:will\s+)?include(?:s|d)?|maintenance\s+includes?|维护(?:内容)?将包括|本次维护将包括)\s*[:：]?",
-        value,
-    )
-    if marker:
-        value = "🔸本次维护将包括：\n" + value[marker.end():]
-
-    # 删除日期、时间及维护时长片段，不删除正文整行。
-    patterns = (
-        r"(?i)\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b",
-        r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b",
-        r"\b\d{1,2}:\d{2}\s*(?:AM|PM)?\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)?\b",
-        r"\b\d{1,2}\s*(?:AM|PM)\s*(?:UTC|GMT|CET|CEST|ET|EST|EDT|PT|PST|PDT)\b",
-        r"(?i)\b(?:for|lasting|estimated)\s+\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b",
-        r"(?i)\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s*[,、]\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))*\b",
-    )
-    for pattern in patterns:
-        value = re.sub(pattern, "", value)
-
-    lines = []
-    for line in value.split("\n"):
-        line = re.sub(r"^\s*[-*•]\s*", "- ", line)
-        line = re.sub(r"[ \t]+", " ", line).strip()
-        if line:
-            lines.append(line)
-    return "\n".join(lines).strip()
-
-
-def translate_announcement_to_chinese(text: object) -> str:
-    """沿用用户提供的 LibreTranslate 实例目录 + 备用实例的翻译方式。"""
-    source = str(text or "").strip()
-    if not source:
-        return "暂无公告内容。"
-
-    import urllib.error
-    import urllib.request
-
-    directory_url = "https://raw.githubusercontent.com/shadersmods/libretranslate-remote-database/main/data/open.json"
-    fallback_urls = ["https://127903.xyz"]
-    instances = []
-    try:
-        request = urllib.request.Request(
-            directory_url,
-            headers={"Accept": "application/json", "User-Agent": "TheDivision2-MaintenanceBot/1.0"},
-        )
-        with urllib.request.urlopen(request, timeout=10) as response:
-            directory = json.loads(response.read().decode("utf-8"))
-        checked_at = datetime.fromisoformat(
-            str(directory.get("generated_at") or directory.get("checked_at") or "").replace("Z", "+00:00")
-        )
-        if (datetime.now(checked_at.tzinfo) - checked_at).total_seconds() <= 48 * 3600:
-            for item in directory.get("instances", []):
-                url = str(item.get("url") or "").rstrip("/")
-                languages = item.get("languages") or []
-                english = next((lang for lang in languages if lang.get("code") == "en"), {})
-                targets = english.get("targets") or []
-                target = "zh-Hans" if "zh-Hans" in targets else ("zh" if "zh" in targets else None)
-                if url.startswith("https://") and target:
-                    instances.append((url, target))
-    except Exception as exc:
-        logging.warning("LibreTranslate 实例目录不可用：%s", exc)
-
-    for url in fallback_urls:
-        if url.startswith("https://"):
-            instances.append((url.rstrip("/"), "zh-Hans"))
-
-    seen = set()
-    for base_url, target in instances:
-        if base_url in seen:
-            continue
-        seen.add(base_url)
-        try:
-            body = json.dumps({
-                "q": source,
-                "source": "en",
-                "target": target,
-                "format": "text",
-            }, ensure_ascii=False).encode("utf-8")
-            request = urllib.request.Request(
-                base_url + "/translate",
-                data=body,
-                headers={
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "User-Agent": "TheDivision2-MaintenanceBot/1.0",
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(request, timeout=12) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            translated = str(payload.get("translatedText") or "").strip()
-            if translated and translated.lower() != source.lower():
-                return translated
-        except Exception as exc:
-            logging.warning("LibreTranslate 实例翻译失败（%s）：%s", base_url, exc)
-
-    return "中文翻译暂不可用。"
 
 
 def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
