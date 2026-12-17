@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-16",
+  "snapshot_date": "2026-12-17",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "地下联通道公园",
-      "loot": "装配工",
+      "loot": "倾斜天平",
       "category": "装备组",
       "mission_en": "Pathway Park",
-      "loot_en": "Rigger"
+      "loot_en": "Tipping Scales"
     },
     {
       "mission": "白橡木营地",
-      "loot": "“本影”倡议",
+      "loot": "固线链接",
       "category": "装备组",
       "mission_en": "Camp White Oak",
-      "loot_en": "Umbra Initiative"
+      "loot_en": "Hard Wired"
     },
     {
       "mission": "华盛顿大酒店",
-      "loot": "索寇罗夫企业",
-      "category": "装备组",
+      "loot": "手枪",
+      "category": "武器类型",
       "mission_en": "Grand Washington Hotel",
-      "loot_en": "Sokolov Concern"
+      "loot_en": "Pistol"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "精密组件",
+      "loot": "索寇罗夫企业",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Measured Assembly"
+      "loot_en": "Sokolov Concern"
     },
     {
       "mission": "联邦急难地下碉堡",
-      "loot": "冷漠",
+      "loot": "电力",
       "category": "装备组",
       "mission_en": "Federal Emergency Bunker",
-      "loot_en": "Lengmo"
+      "loot_en": "Electrique"
     }
   ],
   "vendor": [
     [
-      "2026-12-16",
+      "2026-12-17",
       "武器",
       "手枪"
     ],
     [
-      "2026-12-16",
+      "2026-12-17",
       "装备",
-      "背包"
+      "胸甲"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-16T16:03:04+08:00"
+  "_github_fetched_at": "2026-12-17T16:03:04+08:00"
 }
