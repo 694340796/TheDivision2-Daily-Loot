@@ -120,9 +120,9 @@ def build_maintenance_card(maintenance: dict, now_ts: int) -> dict:
         start_label = "维护开始时间"
 
     details = (
-        f"🗓️ **发帖日期：** {post_date}（北京时间）\\n\\n"
-        f"⏰ **{start_label}：** {start_text}（北京时间）\\n\\n"
-        + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\\n\\n" if end_text else "")
+        f"🗓️ **发帖日期：** {post_date}（北京时间）\n\n"
+        f"⏰ **{start_label}：** {start_text}（北京时间）\n\n"
+        + (f"🏁 **预计维护结束时间：** {end_text}（北京时间）\n\n" if end_text else "")
         + f"⌛ **预计维护时长：** {duration}"
     )
     modules.append({"type": "section", "paragraph": [{"type": "markdown", "text": details}]})
