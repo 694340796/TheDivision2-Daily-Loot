@@ -160,7 +160,6 @@ def main() -> None:
             "duration_text": format_duration(duration),
             "countdown_end_time": end_ts,
             "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
-            "announcement": post.get("text", ""),
             "post_url": post.get("url", ""),
             "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
         }
