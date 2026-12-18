@@ -1,52 +1,52 @@
 {
-  "snapshot_date": "2026-12-17",
+  "snapshot_date": "2026-12-18",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "地下联通道公园",
-      "loot": "倾斜天平",
+      "loot": "哈布斯堡禁卫",
       "category": "装备组",
       "mission_en": "Pathway Park",
-      "loot_en": "Tipping Scales"
+      "loot_en": "Habsburg Guard"
     },
     {
       "mission": "白橡木营地",
-      "loot": "固线链接",
+      "loot": "倾斜天平",
       "category": "装备组",
       "mission_en": "Camp White Oak",
-      "loot_en": "Hard Wired"
+      "loot_en": "Tipping Scales"
     },
     {
       "mission": "华盛顿大酒店",
-      "loot": "手枪",
-      "category": "武器类型",
+      "loot": "李希特与凯萨有限公司",
+      "category": "装备组",
       "mission_en": "Grand Washington Hotel",
-      "loot_en": "Pistol"
+      "loot_en": "Richter & Kaiser GmbH"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "索寇罗夫企业",
+      "loot": "戈兰装备有限公司",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Sokolov Concern"
+      "loot_en": "Golan Gear Ltd"
     },
     {
       "mission": "联邦急难地下碉堡",
-      "loot": "电力",
+      "loot": "军团特攻",
       "category": "装备组",
       "mission_en": "Federal Emergency Bunker",
-      "loot_en": "Electrique"
+      "loot_en": "Legatus S.p.A."
     }
   ],
   "vendor": [
     [
-      "2026-12-17",
+      "2026-12-18",
       "武器",
       "手枪"
     ],
     [
-      "2026-12-17",
+      "2026-12-18",
       "装备",
       "胸甲"
     ]
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-17T16:09:24+08:00"
+  "_github_fetched_at": "2026-12-18T16:03:09+08:00"
 }
