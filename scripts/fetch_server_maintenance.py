@@ -196,7 +196,7 @@ def fetch_feed(url: str) -> list[dict]:
             "Cache-Control": "no-cache",
         },
     )
-    with urllib.request.urlopen(request, timeout=25) as response:
+    with urllib.request.urlopen(request, timeout=12) as response:
         raw = response.read()
     root = ET.fromstring(raw)
     items = root.findall(".//item") or root.findall(".//{*}entry")
@@ -278,8 +278,14 @@ def main() -> None:
             if not fresh:
                 log.info("来源可访问，但没有最近 %s 小时内的维护公告：%s", int(MAX_POST_AGE.total_seconds() // 3600), feed)
         except Exception as exc:
-            errors.append(f"{feed}: {exc}")
-            log.warning("公开 X Feed 不可用：%s：%s", feed, exc)
+            error_type = type(exc).__name__
+            error_detail = str(exc).replace("\\n", " ").strip()
+            errors.append(f"{feed} [{error_type}]: {error_detail}")
+            # 分开记录 URL、异常类型和异常正文，避免误以为异常文本属于 URL。
+            log.warning(
+                "公开 X Feed 不可用 | feed=%r | error_type=%s | error=%r",
+                feed, error_type, error_detail,
+            )
 
     if not any_feed_reachable:
         log.warning("所有 X RSS 来源均不可用，保留现有文件；卡片端会自动屏蔽过期公告。%s", " | ".join(errors))
