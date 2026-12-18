@@ -55,7 +55,7 @@ class HeychatBot:
         }
         self.send_card(room_id, channel_info, json.dumps(card, ensure_ascii=False, separators=(",", ":")))
 
-    def send_card(self, room_id: str, channel_info: dict, card_message: str) -> None:
+    def send_card(self, room_id: str, channel_info: dict, card_message: str) -> dict:
         """发送黑盒原生卡片（msg_type=20）。"""
         channel_id = str(channel_info.get("channel_id", ""))
         if not room_id or not channel_id:
