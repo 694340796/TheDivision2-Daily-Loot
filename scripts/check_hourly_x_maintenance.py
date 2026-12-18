@@ -86,23 +86,32 @@ def main() -> None:
     if not isinstance(deliveries, dict):
         deliveries = {}
 
-    # 迁移旧版列表记录；旧记录没有消息 ID 和时间，保留其已投递标记防止重复发送。
+    # 统一迁移为 post_key -> rooms[] -> channels[] 的层级结构。
     for post_key, record in list(deliveries.items()):
         if isinstance(record, list):
-            channels = []
+            room_map = {}
             for value in record:
                 parts = str(value).split(":")
-                channels.append({
-                    "room_id": parts[0] if len(parts) > 0 else "",
-                    "channel_id": parts[1] if len(parts) > 1 else "",
-                    "channel_type": int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0,
-                    "message_id": None,
-                    "sent_at": None,
-                    "legacy_record": True,
-                })
-            deliveries[post_key] = {"channels": channels}
-        elif isinstance(record, dict) and not isinstance(record.get("channels"), list):
-            record["channels"] = []    errors = []
+                room_id = parts[0] if len(parts) > 0 else ""
+                channel_id = parts[1] if len(parts) > 1 else ""
+                channel_type = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
+                room = room_map.setdefault(room_id, {"room_id": room_id, "channels": []})
+                room["channels"].append({"channel_id": channel_id, "channel_type": channel_type,
+                                         "message_id": None, "sent_at": None, "legacy_record": True})
+            deliveries[post_key] = {"rooms": list(room_map.values())}
+        elif isinstance(record, dict):
+            if isinstance(record.get("channels"), list) and not isinstance(record.get("rooms"), list):
+                room_map = {}
+                for channel in record["channels"]:
+                    if not isinstance(channel, dict):
+                        continue
+                    room_id = str(channel.get("room_id") or "")
+                    room = room_map.setdefault(room_id, {"room_id": room_id, "channels": []})
+                    room["channels"].append({k: v for k, v in channel.items() if k != "room_id"})
+                record["rooms"] = list(room_map.values())
+                record.pop("channels", None)
+            record.setdefault("rooms", [])
+    errors = []
     reachable = False
     posts = []
 
@@ -202,16 +211,23 @@ def main() -> None:
                 "post_id": canonical_post_id(post),
                 "post_date_beijing": post_date,
                 "post_url": post.get("url", ""),
-                "channels": [],
+                "rooms": [],
             })
             if isinstance(delivery_record, list):
-                delivery_record = {"channels": []}
+                delivery_record = {"rooms": []}
                 deliveries[post_key] = delivery_record
-            channel_records = delivery_record.setdefault("channels", [])
-            delivered_targets = {
-                "{}:{}:{}".format(item.get("room_id"), item.get("channel_id"), item.get("channel_type", 0))
-                for item in channel_records if isinstance(item, dict)
-            }            for target in subscriptions:
+            room_records = delivery_record.setdefault("rooms", [])
+            delivered_targets = set()
+            for room_record in room_records:
+                if not isinstance(room_record, dict):
+                    continue
+                for channel_record in room_record.get("channels", []):
+                    if isinstance(channel_record, dict):
+                        delivered_targets.add("{}:{}:{}".format(
+                            room_record.get("room_id"), channel_record.get("channel_id"),
+                            channel_record.get("channel_type", 0)
+                        ))
+            for target in subscriptions:
                 target_room_id = target["room_id"]
                 target_channel_info = target["channel_info"]
                 target_key = "{}:{}:{}".format(
@@ -223,8 +239,14 @@ def main() -> None:
                 try:
                     response = bot.send_card(target_room_id, target_channel_info, message) or {}
                     sent_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-                    channel_records.append({
-                        "room_id": str(target_room_id),
+                    room_record = next(
+                        (item for item in room_records if str(item.get("room_id")) == str(target_room_id)),
+                        None,
+                    )
+                    if room_record is None:
+                        room_record = {"room_id": str(target_room_id), "channels": []}
+                        room_records.append(room_record)
+                    room_record.setdefault("channels", []).append({
                         "channel_id": str(target_channel_info["channel_id"]),
                         "channel_type": int(target_channel_info.get("channel_type", 0) or 0),
                         "message_id": response.get("message_id"),
@@ -240,7 +262,7 @@ def main() -> None:
                     failures += 1
                     log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
                                   target_room_id, target_channel_info["channel_id"], post.get("url", ""))
-            delivery_record["channels"] = channel_records
+            delivery_record["rooms"] = room_records
             if len(delivered_targets) == len(subscriptions):
                 sent.add(post_key)
                 sent_keys.append(post_key)
