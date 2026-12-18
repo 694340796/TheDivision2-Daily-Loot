@@ -49,3 +49,35 @@ jobs:
         env:
           HEYCHAT_BOT_TOKEN: ${{ secrets.HEYCHAT_BOT_TOKEN }}
           PYTHONUNBUFFERED: "1"
+
+      # 即使部分频道发送失败，也保存已成功频道的去重记录，避免下次重发。
+      - name: Save daily delivery deduplication state
+        if: always()
+        run: |
+          if [ ! -f data/daily_loot_delivery_state.json ]; then
+            echo "No daily delivery state created."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily_loot_delivery_state.json
+          if git diff --cached --quiet; then
+            echo "No daily delivery state changes."
+            exit 0
+          fi
+          git commit -m "chore: update daily loot delivery state"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              echo "::error::Rebase conflict while saving daily delivery state."
+              git rebase --abort || true
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt/3); retrying after fetching latest main."
+            sleep 2
+          done
+          echo "::error::Could not push daily delivery state after 3 attempts."
+          exit 1
