@@ -234,7 +234,7 @@ class HeychatBot:
 
         now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
         document = {"subscriptions": remaining, "updated_at": now}
-        encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")).decode("ascii")
+        encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")).decode("ascii")
         body = {
             "message": "chore: remove blackbox channel subscription",
             "content": encoded,
