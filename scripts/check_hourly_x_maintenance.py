@@ -179,52 +179,51 @@ def main() -> None:
         post, posted, start_at, source_zone, duration, end_ts = selected
         post_key = key_for(post)
         post_date = posted.strftime("%Y-%m-%d")
-        else:
-            maintenance = {
-                "source_account": "@TheDivisionGame",
-                "status": "announcement_found",
-                "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
-                "post_timestamp": int(posted.timestamp()),
-                "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M"),
-                "maintenance_start_timestamp": int(start_at.timestamp()),
-                "source_timezone": source_zone,
-                "duration_seconds": duration,
-                "duration_text": format_duration(duration),
-                "countdown_end_time": end_ts,
-                "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
-                "post_url": post.get("url", ""),
-                "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
-            }
-            card = build_maintenance_card(maintenance, int(now.timestamp()))
-            message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
-            for target in subscriptions:
-                target_room_id = target["room_id"]
-                target_channel_info = target["channel_info"]
-                target_key = "{}:{}:{}".format(
-                    target_room_id, target_channel_info["channel_id"],
-                    target_channel_info.get("channel_type", 0)
-                )
-                room_key = str(target_room_id)
-                channel_key = str(target_channel_info["channel_id"])
-                room_state = rooms_state.setdefault(room_key, {"channels": {}})
-                channel_state = room_state.setdefault("channels", {}).setdefault(
-                    channel_key, {"sent_post_keys": [], "sent_post_dates": []}
-                )
-                if post_key in channel_state["sent_post_keys"]:
-                    log.info("该公告已发送到此频道，跳过 room_id=%s channel_id=%s post=%s",
-                             room_key, channel_key, canonical_post_id(post) or "unknown")
-                    continue
-                try:
-                    bot.send_card(target_room_id, target_channel_info, message)
-                    channel_state["sent_post_keys"] = (channel_state["sent_post_keys"] + [post_key])[-MAX_KEYS:]
-                    channel_state["sent_post_dates"] = (channel_state["sent_post_dates"] + [post_date])[-MAX_KEYS:]
-                    sent_count += 1
-                    log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
-                             room_key, channel_key, maintenance["post_date_beijing"])
-                except Exception:
-                    failures += 1
-                    log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
-                                  target_room_id, target_channel_info["channel_id"], post.get("url", ""))
+        maintenance = {
+            "source_account": "@TheDivisionGame",
+            "status": "announcement_found",
+            "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
+            "post_timestamp": int(posted.timestamp()),
+            "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M"),
+            "maintenance_start_timestamp": int(start_at.timestamp()),
+            "source_timezone": source_zone,
+            "duration_seconds": duration,
+            "duration_text": format_duration(duration),
+            "countdown_end_time": end_ts,
+            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
+            "post_url": post.get("url", ""),
+            "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
+        }
+        card = build_maintenance_card(maintenance, int(now.timestamp()))
+        message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
+        for target in subscriptions:
+            target_room_id = target["room_id"]
+            target_channel_info = target["channel_info"]
+            target_key = "{}:{}:{}".format(
+                target_room_id, target_channel_info["channel_id"],
+                target_channel_info.get("channel_type", 0)
+            )
+            room_key = str(target_room_id)
+            channel_key = str(target_channel_info["channel_id"])
+            room_state = rooms_state.setdefault(room_key, {"channels": {}})
+            channel_state = room_state.setdefault("channels", {}).setdefault(
+                channel_key, {"sent_post_keys": [], "sent_post_dates": []}
+            )
+            if post_key in channel_state["sent_post_keys"]:
+                log.info("该公告已发送到此频道，跳过 room_id=%s channel_id=%s post=%s",
+                         room_key, channel_key, canonical_post_id(post) or "unknown")
+                continue
+            try:
+                bot.send_card(target_room_id, target_channel_info, message)
+                channel_state["sent_post_keys"] = (channel_state["sent_post_keys"] + [post_key])[-MAX_KEYS:]
+                channel_state["sent_post_dates"] = (channel_state["sent_post_dates"] + [post_date])[-MAX_KEYS:]
+                sent_count += 1
+                log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
+                         room_key, channel_key, maintenance["post_date_beijing"])
+            except Exception:
+                failures += 1
+                log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
+                              target_room_id, target_channel_info["channel_id"], post.get("url", ""))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({"rooms": rooms_state}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
