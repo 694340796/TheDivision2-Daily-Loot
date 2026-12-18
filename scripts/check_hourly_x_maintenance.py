@@ -258,7 +258,8 @@ def main() -> None:
                         target_room_id, target_channel_info["channel_id"],
                         response.get("message_id") or "接口未返回消息ID", sent_at,
                         maintenance["post_date_beijing"],
-                    )                except Exception:
+                    )
+                except Exception:
                     failures += 1
                     log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
                                   target_room_id, target_channel_info["channel_id"], post.get("url", ""))
