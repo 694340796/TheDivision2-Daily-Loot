@@ -104,7 +104,22 @@ def main() -> None:
                 "sent_post_dates": dates if isinstance(dates, list) else [],
             }
         normalized_rooms[str(room_id)] = {"channels": normalized_channels}
-    rooms_state = normalized_rooms
+    # 只保留当前订阅列表中的房间和频道；取消订阅后清除对应去重状态。
+    # 以后重新订阅同一频道时，会从空状态开始接收新公告。
+    active_targets = {
+        (str(item["room_id"]), str(item["channel_info"]["channel_id"]))
+        for item in subscriptions
+    }
+    rooms_state = {}
+    for room_id, room_data in normalized_rooms.items():
+        active_channels = {
+            channel_id: channel_data
+            for channel_id, channel_data in room_data.get("channels", {}).items()
+            if (room_id, channel_id) in active_targets
+        }
+        if active_channels:
+            rooms_state[room_id] = {"channels": active_channels}
+
     errors = []
     reachable = False
     posts = []
@@ -209,9 +224,14 @@ def main() -> None:
             channel_state = room_state.setdefault("channels", {}).setdefault(
                 channel_key, {"sent_post_keys": [], "sent_post_dates": []}
             )
-            if post_key in channel_state["sent_post_keys"]:
-                log.info("该公告已发送到此频道，跳过 room_id=%s channel_id=%s post=%s",
-                         room_key, channel_key, canonical_post_id(post) or "unknown")
+            if (
+                post_key in channel_state["sent_post_keys"]
+                or post_date in channel_state["sent_post_dates"]
+            ):
+                log.info(
+                    "该公告日期或唯一标识已发送到此频道，跳过 room_id=%s channel_id=%s post=%s date=%s",
+                    room_key, channel_key, canonical_post_id(post) or "unknown", post_date,
+                )
                 continue
             try:
                 bot.send_card(target_room_id, target_channel_info, message)
