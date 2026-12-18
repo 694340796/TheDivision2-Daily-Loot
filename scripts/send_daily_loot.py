@@ -32,30 +32,25 @@ def main() -> None:
         log.info("尚未订阅任何频道，跳过每日推送")
         return
 
-    try:
-        config = json.loads(SUBSCRIPTION.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"订阅文件 JSON 格式错误：{SUBSCRIPTION}") from exc
-
-    if not isinstance(config, dict):
-        raise ValueError("订阅文件根节点必须是 JSON 对象")
-
-    room_id = str(config.get("room_id") or "").strip()
-    channel_info = config.get("channel_info")
-    if not isinstance(channel_info, dict):
-        raise ValueError("订阅记录缺少有效的 channel_info")
-    channel_id = str(channel_info.get("channel_id") or "").strip()
-    if not room_id or not channel_id:
-        raise ValueError("订阅记录缺少 room_id 或 channel_id")
+    subscriptions = HeychatBot.load_subscriptions()
+    if not subscriptions:
+        log.info("订阅列表为空，跳过每日推送")
+        return
 
     card_message = build_card_json()
     bot = HeychatBot(token)
-    bot.send_card(room_id, channel_info, card_message)
-    log.info(
-        "每日掉落 SHD 原生卡片已发送到订阅频道 room_id=%s channel_id=%s",
-        room_id,
-        channel_id,
-    )
+    failures = 0
+    for target in subscriptions:
+        room_id = target["room_id"]
+        channel_info = target["channel_info"]
+        try:
+            bot.send_card(room_id, channel_info, card_message)
+            log.info("每日掉落卡片已发送 room_id=%s channel_id=%s", room_id, channel_info["channel_id"])
+        except Exception:
+            failures += 1
+            log.exception("每日掉落推送失败 room_id=%s channel_id=%s", room_id, channel_info["channel_id"])
+    if failures:
+        raise RuntimeError(f"有 {failures} 个订阅频道推送失败")
 
 
 if __name__ == "__main__":
