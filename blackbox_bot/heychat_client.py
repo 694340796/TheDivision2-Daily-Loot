@@ -98,18 +98,58 @@ class HeychatBot:
                     raise RuntimeError(f"黑盒卡片接口业务失败：{body[:500]}")
             logger.info("黑盒原生卡片请求已接受，HTTP %s，响应=%s", response.status, body[:300])
 
+    @staticmethod
+    def _normalize_subscriptions(data) -> list[dict]:
+        """兼容旧版单频道文件，并过滤无效或重复订阅。"""
+        if isinstance(data, dict) and isinstance(data.get("subscriptions"), list):
+            records = data["subscriptions"]
+        elif isinstance(data, dict) and data.get("room_id"):
+            records = [data]
+        elif isinstance(data, list):
+            records = data
+        else:
+            records = []
+        unique = {}
+        for item in records:
+            if not isinstance(item, dict):
+                continue
+            room_id = str(item.get("room_id") or "").strip()
+            channel = item.get("channel_info")
+            if not isinstance(channel, dict):
+                channel = {"channel_id": item.get("channel_id"), "channel_type": item.get("channel_type", 0)}
+            channel_id = str(channel.get("channel_id") or "").strip()
+            if not room_id or not channel_id:
+                continue
+            kind = int(channel.get("channel_type", 0) or 0)
+            unique[(room_id, channel_id, kind)] = {
+                "room_id": room_id,
+                "channel_info": {"channel_id": channel_id, "channel_type": kind},
+                "subscribed_at": item.get("subscribed_at") or "",
+            }
+        return list(unique.values())
+
+    @staticmethod
+    def load_subscriptions() -> list[dict]:
+        """读取全部订阅频道，兼容旧版单频道 JSON。"""
+        path = os.path.join(os.path.dirname(__file__), "..", SUBSCRIPTION_PATH)
+        try:
+            with open(path, "r", encoding="utf-8-sig") as stream:
+                data = json.load(stream)
+        except FileNotFoundError:
+            return []
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"读取订阅文件失败：{exc}") from exc
+        return HeychatBot._normalize_subscriptions(data)
+
     def save_subscription(self, room_id: str, channel_info: dict) -> None:
-        """用 Actions 的 GITHUB_TOKEN 将订阅频道保存为仓库固定 JSON 文件。"""
+        """将新订阅合并进订阅列表，保留其他频道。"""
         github_token = os.getenv("GITHUB_TOKEN", "").strip()
         if not github_token:
             raise RuntimeError("缺少 GITHUB_TOKEN；请给机器人工作流 contents: write 权限")
         if not room_id or not channel_info.get("channel_id"):
             raise ValueError("订阅事件缺少 room_id 或 channel_id")
 
-        api_url = (
-            f"https://api.github.com/repos/{REPOSITORY}/contents/"
-            f"{urllib.parse.quote(SUBSCRIPTION_PATH, safe='/')}"
-        )
+        api_url = f"https://api.github.com/repos/{REPOSITORY}/contents/{urllib.parse.quote(SUBSCRIPTION_PATH, safe='/')}"
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {github_token}",
@@ -117,11 +157,15 @@ class HeychatBot:
             "User-Agent": "TheDivision2-BlackboxBot",
         }
         current_sha = None
+        existing = []
         get_req = urllib.request.Request(api_url + f"?ref={urllib.parse.quote(BRANCH)}", headers=headers)
         try:
             with urllib.request.urlopen(get_req, timeout=20) as response:
                 current = json.loads(response.read().decode("utf-8"))
                 current_sha = current.get("sha")
+                raw = current.get("content", "")
+                if raw:
+                    existing = self._normalize_subscriptions(json.loads(base64.b64decode(raw).decode("utf-8-sig")))
         except urllib.error.HTTPError as exc:
             if exc.code != 404:
                 raise
@@ -132,29 +176,25 @@ class HeychatBot:
                 "channel_id": str(channel_info.get("channel_id")),
                 "channel_type": int(channel_info.get("channel_type", 0) or 0),
             },
-            "subscribed_at": __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ).isoformat(),
+            "subscribed_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
         }
-        encoded = base64.b64encode(
-            (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-        ).decode("ascii")
-        body = {
-            "message": "chore: save blackbox daily loot subscription",
-            "content": encoded,
-            "branch": BRANCH,
-        }
+        key = (record["room_id"], record["channel_info"]["channel_id"], record["channel_info"]["channel_type"])
+        merged = [item for item in existing if (
+            item["room_id"], item["channel_info"]["channel_id"], item["channel_info"]["channel_type"]
+        ) != key]
+        merged.append(record)
+        document = {"subscriptions": merged, "updated_at": record["subscribed_at"]}
+        encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")).decode("ascii")
+        body = {"message": "chore: add blackbox channel subscription", "content": encoded, "branch": BRANCH}
         if current_sha:
             body["sha"] = current_sha
-        put_req = urllib.request.Request(
-            api_url,
-            data=json.dumps(body).encode("utf-8"),
-            headers={**headers, "Content-Type": "application/json"},
-            method="PUT",
-        )
+        put_req = urllib.request.Request(api_url, data=json.dumps(body).encode("utf-8"),
+            headers={**headers, "Content-Type": "application/json"}, method="PUT")
         with urllib.request.urlopen(put_req, timeout=30) as response:
             result = json.loads(response.read().decode("utf-8"))
-            logger.info("订阅频道已保存，commit=%s", (result.get("commit") or {}).get("sha"))
+            logger.info("订阅已保存 room_id=%s channel_id=%s 当前共 %d 个频道 commit=%s",
+                room_id, record["channel_info"]["channel_id"], len(merged),
+                (result.get("commit") or {}).get("sha"))
 
     async def handle_command(self, event: dict) -> None:
         command_info = event.get("command_info") or {}
