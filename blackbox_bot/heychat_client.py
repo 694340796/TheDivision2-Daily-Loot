@@ -142,8 +142,8 @@ class HeychatBot:
             raise RuntimeError(f"读取订阅文件失败：{exc}") from exc
         return HeychatBot._normalize_subscriptions(data)
 
-    def save_subscription(self, room_id: str, channel_info: dict) -> None:
-        """将新订阅合并进订阅列表，保留其他频道。"""
+    def save_subscription(self, room_id: str, channel_info: dict) -> bool:
+        """将新订阅合并进订阅列表；返回此前是否已订阅该房间和频道。"""
         github_token = os.getenv("GITHUB_TOKEN", "").strip()
         if not github_token:
             raise RuntimeError("缺少 GITHUB_TOKEN；请给机器人工作流 contents: write 权限")
@@ -171,6 +171,13 @@ class HeychatBot:
             if exc.code != 404:
                 raise
 
+        channel_type = int(channel_info.get("channel_type", 0) or 0)
+        key = (str(room_id), str(channel_info.get("channel_id")), channel_type)
+        already_subscribed = any(
+            (item["room_id"], item["channel_info"]["channel_id"], item["channel_info"]["channel_type"]) == key
+            for item in existing
+        )
+
         record = {
             "room_id": str(room_id),
             "channel_info": {
@@ -179,7 +186,6 @@ class HeychatBot:
             },
             "subscribed_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
         }
-        key = (record["room_id"], record["channel_info"]["channel_id"], record["channel_info"]["channel_type"])
         merged = [item for item in existing if (
             item["room_id"], item["channel_info"]["channel_id"], item["channel_info"]["channel_type"]
         ) != key]
@@ -196,6 +202,7 @@ class HeychatBot:
             logger.info("订阅已保存 room_id=%s channel_id=%s 当前共 %d 个频道 commit=%s",
                 room_id, record["channel_info"]["channel_id"], len(merged),
                 (result.get("commit") or {}).get("sha"))
+        return already_subscribed
 
     def remove_subscription(self, room_id: str, channel_info: dict) -> bool:
         """只取消当前命令所在房间与频道的订阅，不影响其他订阅目标。"""
@@ -286,7 +293,7 @@ class HeychatBot:
 
         try:
             # 先保存订阅，确保后续每日定时推送使用当前房间。
-            await asyncio.to_thread(self.save_subscription, room_id, channel_info)
+            already_subscribed = await asyncio.to_thread(self.save_subscription, room_id, channel_info)
         except Exception:
             logger.exception("保存订阅失败")
             try:
@@ -302,7 +309,7 @@ class HeychatBot:
 
         try:
             # 订阅成功后，发送当前数据的 SHD 风格 Markdown 情报。
-            card_message = await asyncio.to_thread(build_card_json, True)
+            card_message = await asyncio.to_thread(build_card_json, not already_subscribed)
         except Exception:
             logger.exception("订阅已保存，但构建每日掉落卡片失败")
             try:
