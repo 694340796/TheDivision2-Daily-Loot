@@ -19,6 +19,7 @@ from .loot_reader import build_card_json
 logger = logging.getLogger(__name__)
 
 COMMAND_ID = os.getenv("HEYCHAT_COMMAND_ID", "2124398728264114176")
+UNSUBSCRIBE_COMMAND_ID = os.getenv("HEYCHAT_UNSUBSCRIBE_COMMAND_ID", "2134021762350772224")
 REPOSITORY = os.getenv("LOOT_REPOSITORY", "694340796/TheDivision2-Daily-Loot")
 BRANCH = os.getenv("LOOT_BRANCH", "main")
 SUBSCRIPTION_PATH = "data/blackbox_subscription.json"
@@ -196,13 +197,93 @@ class HeychatBot:
                 room_id, record["channel_info"]["channel_id"], len(merged),
                 (result.get("commit") or {}).get("sha"))
 
+    def remove_subscription(self, room_id: str, channel_info: dict) -> bool:
+        """只取消当前命令所在房间与频道的订阅，不影响其他订阅目标。"""
+        github_token = os.getenv("GITHUB_TOKEN", "").strip()
+        if not github_token:
+            raise RuntimeError("缺少 GITHUB_TOKEN；请给机器人工作流 contents: write 权限")
+        channel_id = str(channel_info.get("channel_id") or "").strip()
+        room_id = str(room_id or "").strip()
+        if not room_id or not channel_id:
+            raise ValueError("取消订阅事件缺少 room_id 或 channel_id")
+
+        api_url = f"https://api.github.com/repos/{REPOSITORY}/contents/{urllib.parse.quote(SUBSCRIPTION_PATH, safe='/')}"
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {github_token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "TheDivision2-BlackboxBot",
+        }
+        get_req = urllib.request.Request(api_url + f"?ref={urllib.parse.quote(BRANCH)}", headers=headers)
+        with urllib.request.urlopen(get_req, timeout=20) as response:
+            current = json.loads(response.read().decode("utf-8"))
+        current_sha = current.get("sha")
+        raw = current.get("content", "")
+        data = json.loads(base64.b64decode(raw).decode("utf-8-sig")) if raw else {}
+        existing = self._normalize_subscriptions(data)
+        channel_type = int(channel_info.get("channel_type", 0) or 0)
+        key = (room_id, channel_id, channel_type)
+        remaining = [
+            item for item in existing
+            if (item["room_id"], item["channel_info"]["channel_id"], item["channel_info"]["channel_type"]) != key
+        ]
+        removed = len(remaining) != len(existing)
+        if not removed:
+            logger.info("取消订阅请求未匹配到记录 room_id=%s channel_id=%s", room_id, channel_id)
+            return False
+
+        now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+        document = {"subscriptions": remaining, "updated_at": now}
+        encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")).decode("ascii")
+        body = {
+            "message": "chore: remove blackbox channel subscription",
+            "content": encoded,
+            "branch": BRANCH,
+            "sha": current_sha,
+        }
+        put_req = urllib.request.Request(
+            api_url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={**headers, "Content-Type": "application/json"},
+            method="PUT",
+        )
+        with urllib.request.urlopen(put_req, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        logger.info(
+            "已取消订阅 room_id=%s channel_id=%s 剩余 %d 个频道 commit=%s",
+            room_id, channel_id, len(remaining), (result.get("commit") or {}).get("sha"),
+        )
+        return True
+
     async def handle_command(self, event: dict) -> None:
         command_info = event.get("command_info") or {}
-        if str(command_info.get("id", "")) != COMMAND_ID:
+        command_id = str(command_info.get("id", ""))
+        if command_id not in (COMMAND_ID, UNSUBSCRIBE_COMMAND_ID):
             return
         room_info = event.get("room_base_info") or {}
         channel_info = event.get("channel_base_info") or {}
         room_id = str(room_info.get("room_id", ""))
+
+        if command_id == UNSUBSCRIBE_COMMAND_ID:
+            try:
+                removed = await asyncio.to_thread(self.remove_subscription, room_id, channel_info)
+                reply = (
+                    "✅ 已取消当前房间、当前频道的每日情报订阅。"
+                    if removed else
+                    "ℹ️ 当前房间、当前频道没有找到订阅记录，无需取消。"
+                )
+                await asyncio.to_thread(self.send_message, room_id, channel_info, reply)
+            except Exception:
+                logger.exception("取消订阅失败")
+                try:
+                    await asyncio.to_thread(
+                        self.send_message, room_id, channel_info,
+                        "取消订阅失败，请稍后重试或检查机器人权限。"
+                    )
+                except Exception:
+                    logger.exception("发送取消订阅失败提示也失败")
+            return
+
         try:
             # 先保存订阅，确保后续每日定时推送使用当前房间。
             await asyncio.to_thread(self.save_subscription, room_id, channel_info)
