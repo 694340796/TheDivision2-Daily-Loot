@@ -1,13 +1,6 @@
 {
-  "sent_post_keys": [
-    "12ea7b8f7eb71f0c7abe95dd84f65fb4812a745a4d0845bc31c7bbd0b4d32fd7",
-    "4a3a174947a63f89b7470d0ef344a5deaa6dc4dedf0b62361c98ea39fc4bec8d",
-    "433855da9b9b1e70def2f43261c3ab652832e6dfc113241247661c7b41795b45"
-  ],
-  "sent_post_dates": [
-    "2026-12-17",
-    "2026-12-18",
-    "2026-12-19"
-  ],
-  "updated_at_utc": "2026-12-18T20:21:38+00:00"
+  "sent_post_keys": [],
+  "sent_post_dates": [],
+  "deliveries": {},
+  "updated_at_utc": "2026-12-18T20:38:46.624Z"
 }
