@@ -146,7 +146,7 @@ def build_loot_card(payload: dict, rows: list[dict], icons: dict, subscription: 
         f"📅 **情报日期：** {clean_text(payload.get('snapshot_date') or '日期未知')}",
     ]
     if subscription:
-        summary.append("✅ **订阅状态：** 已开启每日自动情报")
+        summary.append("✅ **订阅成功：** 已开启每日自动情报")
 
     modules = [
         {"type": "header", "content": {"type": "plain-text", "text": "🟠 SHD  |  每日目标掉落"}},
