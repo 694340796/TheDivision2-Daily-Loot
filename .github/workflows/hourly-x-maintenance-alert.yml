@@ -1,8 +1,7 @@
 name: Hourly X Maintenance Alert
 
 on:
-  schedule:
-    - cron: "0 * * * *"
+  # 由 Cloudflare Worker 每小时北京时间第 05 分钟统一触发。
   workflow_dispatch:
 
 permissions:
