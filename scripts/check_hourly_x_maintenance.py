@@ -82,6 +82,9 @@ def main() -> None:
     state = load_json(STATE, {"sent_post_keys": []})
     sent = set(state.get("sent_post_keys", []))
     sent_post_dates = set(state.get("sent_post_dates", []))
+    deliveries = state.get("deliveries", {})
+    if not isinstance(deliveries, dict):
+        deliveries = {}
     errors = []
     reachable = False
     posts = []
@@ -178,11 +181,19 @@ def main() -> None:
             continue
 
         delivery_failures = 0
+        delivered_targets = set(deliveries.get(post_key, []))
         for target in subscriptions:
             target_room_id = target["room_id"]
             target_channel_info = target["channel_info"]
+            target_key = "{}:{}:{}".format(
+                target_room_id, target_channel_info["channel_id"],
+                target_channel_info.get("channel_type", 0)
+            )
+            if target_key in delivered_targets:
+                continue
             try:
                 bot.send_card(target_room_id, target_channel_info, message)
+                delivered_targets.add(target_key)
                 log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
                     target_room_id, target_channel_info["channel_id"], maintenance["post_date_beijing"])
             except Exception:
@@ -190,10 +201,11 @@ def main() -> None:
                 failures += 1
                 log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
                     target_room_id, target_channel_info["channel_id"], post.get("url", ""))
-        if delivery_failures:
+        deliveries[post_key] = sorted(delivered_targets)
+        if delivery_failures or len(delivered_targets) < len(subscriptions):
             continue
 
-        # 仅成功发送后记录去重键；同时更新内存集合，避免本轮重复。
+        # 只有全部订阅目标都成功后，才将公告日期标记为已完成。
         sent.add(post_key)
         sent_keys.append(post_key)
         sent_post_dates.add(post_date)
@@ -204,6 +216,7 @@ def main() -> None:
     STATE.write_text(json.dumps({
         "sent_post_keys": sent_keys[-MAX_KEYS:],
         "sent_post_dates": sent_dates[-MAX_KEYS:],
+        "deliveries": deliveries,
         "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
