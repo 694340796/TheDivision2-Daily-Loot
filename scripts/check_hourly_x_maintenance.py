@@ -81,8 +81,8 @@ def main() -> None:
 
     # 新版状态仅按 room_id -> channel_id 保存该频道已发送的公告键和日期。
     # 不迁移旧版全局记录：用户要求从空记录开始重新测试。
-    state = load_json(STATE, {"rooms": {}})
-    rooms_state = state.get("rooms", {})
+    state = load_json(STATE, {})
+    rooms_state = state
     if not isinstance(rooms_state, dict):
         rooms_state = {}
     # 清理异常数据形态，避免损坏的频道状态影响本轮推送。
@@ -226,7 +226,7 @@ def main() -> None:
                               target_room_id, target_channel_info["channel_id"], post.get("url", ""))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps({"rooms": rooms_state}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    STATE.write_text(json.dumps(rooms_state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     log.info("本轮检查完成：发送 %d 条，失败 %d 条", sent_count, failures)
     if failures:
