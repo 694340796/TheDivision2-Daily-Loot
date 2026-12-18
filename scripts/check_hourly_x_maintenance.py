@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""由 Cloudflare Worker 每小时触发：检查 @TheDivisionGame 最近 5 天维护公告并推送到黑盒 Bot。"""
+"""检查 @TheDivisionGame 最近 5 天动态，只推送最新且尚未结束的维护公告。"""
 from __future__ import annotations
 
 import hashlib
@@ -132,85 +132,84 @@ def main() -> None:
     sent_count = 0
     failures = 0
 
-    for post in posts:
+    # 只考虑维护结束时间仍在未来的公告；历史公告不能生成“无维护公告”卡片。
+    # 按发布时间从新到旧查找，最多发送一条最新有效公告，避免同一轮刷出多张旧卡片。
+    selected = None
+    for post in sorted(posts, key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc), reverse=True):
         posted = post.get("posted_at")
         if posted is None:
             continue
         if posted.tzinfo is None:
             posted = posted.replace(tzinfo=timezone.utc)
         posted = posted.astimezone(BEIJING)
-
-        post_key = key_for(post)
-        post_date = posted.strftime("%Y-%m-%d")
-        if post_date in sent_post_dates:
-            log.info("跳过同一 X 发布日期已发送过的维护公告（发布日期=%s）：%s", post_date, post.get("url", ""))
-            continue
-        if post_key in sent:
-            log.info("跳过已成功发送过的维护公告（推文ID=%s）：%s", canonical_post_id(post) or "unknown", post.get("url", ""))
-            continue
-
         start_at, source_zone = parse_start(post.get("text", ""), posted)
-        if start_at is None:
-            log.info("本条维护动态没有可解析的维护开始时间，暂不推送：%s", post.get("url", ""))
-            continue
-
         duration = parse_duration(post.get("text", ""))
-        if duration is None:
-            log.info("公告未提供可解析的维护时长，无法生成结束倒计时，暂不发送：%s", post.get("url", ""))
+        if start_at is None or duration is None:
+            log.info("跳过无法解析维护开始时间或时长的公告：%s", post.get("url", ""))
             continue
         end_ts = int(start_at.timestamp() + duration)
-        maintenance = {
-            "source_account": "@TheDivisionGame",
-            "status": "announcement_found",
-            "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
-            "post_timestamp": int(posted.timestamp()),
-            "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M"),
-            "maintenance_start_timestamp": int(start_at.timestamp()),
-            "source_timezone": source_zone,
-            "duration_seconds": duration,
-            "duration_text": format_duration(duration),
-            "countdown_end_time": end_ts,
-            "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
-            "post_url": post.get("url", ""),
-            "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
-        }
-        card = build_maintenance_card(maintenance, int(now.timestamp()))
-        message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
-
-        if bot is None:
+        if end_ts <= int(now.timestamp()):
+            log.info("跳过已结束的历史维护公告（结束时间=%s）：%s",
+                     datetime.fromtimestamp(end_ts, BEIJING).isoformat(), post.get("url", ""))
             continue
+        selected = (post, posted, start_at, source_zone, duration, end_ts)
+        break
 
-        delivery_failures = 0
-        delivered_targets = set(deliveries.get(post_key, []))
-        for target in subscriptions:
-            target_room_id = target["room_id"]
-            target_channel_info = target["channel_info"]
-            target_key = "{}:{}:{}".format(
-                target_room_id, target_channel_info["channel_id"],
-                target_channel_info.get("channel_type", 0)
-            )
-            if target_key in delivered_targets:
-                continue
-            try:
-                bot.send_card(target_room_id, target_channel_info, message)
-                delivered_targets.add(target_key)
-                log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
-                    target_room_id, target_channel_info["channel_id"], maintenance["post_date_beijing"])
-            except Exception:
-                delivery_failures += 1
-                failures += 1
-                log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
-                    target_room_id, target_channel_info["channel_id"], post.get("url", ""))
-        deliveries[post_key] = sorted(delivered_targets)
-        if delivery_failures or len(delivered_targets) < len(subscriptions):
-            continue
-
-        # 只有全部订阅目标都成功后，才将公告日期标记为已完成。
-        sent.add(post_key)
-        sent_keys.append(post_key)
-        sent_post_dates.add(post_date)
-        sent_dates.append(post_date)
-        sent_count += 1
+    if selected is None:
+        log.info("最近 5 天内没有尚未结束且可解析的维护公告，本轮不发送。")
+    elif bot is not None:
+        post, posted, start_at, source_zone, duration, end_ts = selected
+        post_key = key_for(post)
+        post_date = posted.strftime("%Y-%m-%d")
+        if post_key in sent:
+            log.info("该维护公告已全部发送，跳过（推文ID=%s）", canonical_post_id(post) or "unknown")
+        else:
+            maintenance = {
+                "source_account": "@TheDivisionGame",
+                "status": "announcement_found",
+                "post_date_beijing": posted.strftime("%Y-%m-%d %H:%M:%S"),
+                "post_timestamp": int(posted.timestamp()),
+                "maintenance_start_beijing": start_at.strftime("%Y-%m-%d %H:%M"),
+                "maintenance_start_timestamp": int(start_at.timestamp()),
+                "source_timezone": source_zone,
+                "duration_seconds": duration,
+                "duration_text": format_duration(duration),
+                "countdown_end_time": end_ts,
+                "maintenance_end_beijing": datetime.fromtimestamp(end_ts, BEIJING).strftime("%Y-%m-%d %H:%M"),
+                "post_url": post.get("url", ""),
+                "fetched_at_beijing": datetime.now(BEIJING).isoformat(timespec="seconds"),
+            }
+            card = build_maintenance_card(maintenance, int(now.timestamp()))
+            message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
+            delivered_targets = set(deliveries.get(post_key, []))
+            for target in subscriptions:
+                target_room_id = target["room_id"]
+                target_channel_info = target["channel_info"]
+                target_key = "{}:{}:{}".format(
+                    target_room_id, target_channel_info["channel_id"],
+                    target_channel_info.get("channel_type", 0)
+                )
+                if target_key in delivered_targets:
+                    continue
+                try:
+                    bot.send_card(target_room_id, target_channel_info, message)
+                    delivered_targets.add(target_key)
+                    log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
+                             target_room_id, target_channel_info["channel_id"], maintenance["post_date_beijing"])
+                except Exception:
+                    failures += 1
+                    log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
+                                  target_room_id, target_channel_info["channel_id"], post.get("url", ""))
+            deliveries[post_key] = sorted(delivered_targets)
+            if len(delivered_targets) == len(subscriptions):
+                sent.add(post_key)
+                sent_keys.append(post_key)
+                sent_post_dates.add(post_date)
+                sent_dates.append(post_date)
+                sent_count += 1
+            else:
+                log.warning("维护公告尚未发送到全部频道：成功 %d/%d",
+                            len(delivered_targets), len(subscriptions))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({
