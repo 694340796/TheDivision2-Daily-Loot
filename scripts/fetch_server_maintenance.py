@@ -22,19 +22,12 @@ PROFILE = "TheDivisionGame"
 MAX_POST_AGE = timedelta(hours=float(os.getenv("MAINTENANCE_MAX_POST_AGE_HOURS", "24")))
 MAX_FUTURE_SKEW = timedelta(minutes=10)
 
+# 仅保留用户确认可用的三个 X RSS 来源；删除失效镜像，缩短每轮等待时间。
 FEEDS = [
-    os.getenv("X_PROFILE_FEED_URL", "").strip(),
-    f"https://rsshub.app/twitter/user/{PROFILE}",
-    f"https://rsshub.rssforever.com/twitter/user/{PROFILE}",
-    f"https://rsshub.stsecurity.moe/twitter/user/{PROFILE}",
-    f"https://rsshub.xqmmcqs.com/twitter/user/{PROFILE}",
-    f"https://rsshub.isrss.com/twitter/user/{PROFILE}",
-    f"https://hub.slarker.me/twitter/user/{PROFILE}",
-    f"https://twiiit.com/{PROFILE}/rss",
-    f"https://nitter.mie.foundation/{PROFILE}/rss",
-    f"https://nitter.mizuki.st/{PROFILE}/rss",
+    "https://rsshub.xqmmcqs.com/twitter/user/TheDivisionGame",
+    "https://ruf.st/TheDivisionGame/rss",
+    "https://shitter.privacy2026.st/TheDivisionGame/rss",
 ]
-FEEDS = list(dict.fromkeys(url for url in FEEDS if url))
 TIMEZONES = {
     "CET": "Europe/Paris", "CEST": "Europe/Paris",
     "ET": "America/New_York", "EST": "America/New_York", "EDT": "America/New_York",
@@ -281,8 +274,8 @@ def main() -> None:
                 fresh.append(post)
             if fresh:
                 all_posts.extend(fresh)
-                log.info("从 %s 获取到 %d 条最近 5 天内的维护动态", feed, len(fresh))
-            log.info("来源可访问，但没有最近 5 天内的维护公告：%s", feed)
+                log.info("从 %s 获取到 %d 条最近 %s 小时内的维护动态", feed, len(fresh), int(MAX_POST_AGE.total_seconds() // 3600))
+            if not fresh:\n                log.info("来源可访问，但没有最近 %s 小时内的维护公告：%s", int(MAX_POST_AGE.total_seconds() // 3600), feed)
         except Exception as exc:
             errors.append(f"{feed}: {exc}")
             log.warning("公开 X Feed 不可用：%s：%s", feed, exc)
@@ -300,7 +293,7 @@ def main() -> None:
 
     fetched_at = now.isoformat(timespec="seconds")
     if not all_posts:
-        log.info("已成功访问 RSS，但最近 5 天没有维护公告；清除旧公告，避免显示历史状态。")
+        log.info("已成功访问 RSS，但最近 %s 小时没有维护公告；清除旧公告，避免显示历史状态。", int(MAX_POST_AGE.total_seconds() // 3600))
         save_result({
             "source_account": "@TheDivisionGame",
             "status": "no_recent_announcement",
@@ -342,7 +335,7 @@ def main() -> None:
         "announcement": post["text"],
         "post_url": post["url"],
         "fetched_at_beijing": fetched_at,
-        "parser_note": "只接受最近 5 天内的公告；支持相对发布时间和明确时区的绝对时间。没有明确维护时长时不生成结束倒计时。",
+        "parser_note": f"只接受最近 {int(MAX_POST_AGE.total_seconds() // 3600)} 小时内的公告；支持相对发布时间和明确时区的绝对时间。没有明确维护时长时不生成结束倒计时。",
     }
     save_result(result)
 
