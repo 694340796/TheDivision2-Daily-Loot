@@ -85,7 +85,24 @@ def main() -> None:
     deliveries = state.get("deliveries", {})
     if not isinstance(deliveries, dict):
         deliveries = {}
-    errors = []
+
+    # 迁移旧版列表记录；旧记录没有消息 ID 和时间，保留其已投递标记防止重复发送。
+    for post_key, record in list(deliveries.items()):
+        if isinstance(record, list):
+            channels = []
+            for value in record:
+                parts = str(value).split(":")
+                channels.append({
+                    "room_id": parts[0] if len(parts) > 0 else "",
+                    "channel_id": parts[1] if len(parts) > 1 else "",
+                    "channel_type": int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0,
+                    "message_id": None,
+                    "sent_at": None,
+                    "legacy_record": True,
+                })
+            deliveries[post_key] = {"channels": channels}
+        elif isinstance(record, dict) and not isinstance(record.get("channels"), list):
+            record["channels"] = []    errors = []
     reachable = False
     posts = []
 
@@ -181,8 +198,20 @@ def main() -> None:
             }
             card = build_maintenance_card(maintenance, int(now.timestamp()))
             message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
-            delivered_targets = set(deliveries.get(post_key, []))
-            for target in subscriptions:
+            delivery_record = deliveries.setdefault(post_key, {
+                "post_id": canonical_post_id(post),
+                "post_date_beijing": post_date,
+                "post_url": post.get("url", ""),
+                "channels": [],
+            })
+            if isinstance(delivery_record, list):
+                delivery_record = {"channels": []}
+                deliveries[post_key] = delivery_record
+            channel_records = delivery_record.setdefault("channels", [])
+            delivered_targets = {
+                "{}:{}:{}".format(item.get("room_id"), item.get("channel_id"), item.get("channel_type", 0))
+                for item in channel_records if isinstance(item, dict)
+            }            for target in subscriptions:
                 target_room_id = target["room_id"]
                 target_channel_info = target["channel_info"]
                 target_key = "{}:{}:{}".format(
@@ -192,15 +221,26 @@ def main() -> None:
                 if target_key in delivered_targets:
                     continue
                 try:
-                    bot.send_card(target_room_id, target_channel_info, message)
+                    response = bot.send_card(target_room_id, target_channel_info, message) or {}
+                    sent_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                    channel_records.append({
+                        "room_id": str(target_room_id),
+                        "channel_id": str(target_channel_info["channel_id"]),
+                        "channel_type": int(target_channel_info.get("channel_type", 0) or 0),
+                        "message_id": response.get("message_id"),
+                        "sent_at": sent_at,
+                    })
                     delivered_targets.add(target_key)
-                    log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
-                             target_room_id, target_channel_info["channel_id"], maintenance["post_date_beijing"])
-                except Exception:
+                    log.info(
+                        "维护公告已发送 room_id=%s channel_id=%s message_id=%s sent_at=%s post=%s",
+                        target_room_id, target_channel_info["channel_id"],
+                        response.get("message_id") or "接口未返回消息ID", sent_at,
+                        maintenance["post_date_beijing"],
+                    )                except Exception:
                     failures += 1
                     log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
                                   target_room_id, target_channel_info["channel_id"], post.get("url", ""))
-            deliveries[post_key] = sorted(delivered_targets)
+            delivery_record["channels"] = channel_records
             if len(delivered_targets) == len(subscriptions):
                 sent.add(post_key)
                 sent_keys.append(post_key)
