@@ -79,54 +79,32 @@ def main() -> None:
     now_beijing = now.astimezone(BEIJING)
     log.info("本轮检查最近 5 天内的维护公告（北京时间）：%s", now_beijing.isoformat())
 
-    state = load_json(STATE, {"sent_post_keys": []})
-    sent = set(state.get("sent_post_keys", []))
-    sent_post_dates = set(state.get("sent_post_dates", []))
-    deliveries = state.get("deliveries", {})
-    if not isinstance(deliveries, dict):
-        deliveries = {}
-
-    # 统一迁移为 post_key -> rooms[] -> channels[] 的层级结构。
-    for post_key, record in list(deliveries.items()):
-        if isinstance(record, list):
-            room_map = {}
-            for value in record:
-                parts = str(value).split(":")
-                room_id = parts[0] if len(parts) > 0 else ""
-                channel_id = parts[1] if len(parts) > 1 else ""
-                channel_type = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
-                room = room_map.setdefault(room_id, {"room_id": room_id, "channels": []})
-                room["channels"].append({"channel_id": channel_id, "channel_type": channel_type,
-                                         "message_id": None, "sent_at": None, "legacy_record": True})
-            deliveries[post_key] = {"rooms": list(room_map.values())}
-        elif isinstance(record, dict):
-            if isinstance(record.get("channels"), list) and not isinstance(record.get("rooms"), list):
-                room_map = {}
-                for channel in record["channels"]:
-                    if not isinstance(channel, dict):
-                        continue
-                    room_id = str(channel.get("room_id") or "")
-                    room = room_map.setdefault(room_id, {"room_id": room_id, "channels": []})
-                    if isinstance(channel.get("channels"), list):
-                        room["channels"].extend(
-                            item for item in channel["channels"] if isinstance(item, dict)
-                        )
-                    else:
-                        room["channels"].append({k: v for k, v in channel.items() if k != "room_id"})
-                record["rooms"] = list(room_map.values())
-                record.pop("channels", None)
-            record.setdefault("rooms", [])
-            # 每个房间只保留一个节点，合并重复房间记录。
-            merged_rooms = {}
-            for room in record["rooms"]:
-                if not isinstance(room, dict):
-                    continue
-                room_id = str(room.get("room_id") or "")
-                target = merged_rooms.setdefault(room_id, {"room_id": room_id, "channels": []})
-                target["channels"].extend(
-                    item for item in room.get("channels", []) if isinstance(item, dict)
-                )
-            record["rooms"] = list(merged_rooms.values())
+    # 新版状态仅按 room_id -> channel_id 保存该频道已发送的公告键和日期。
+    # 不迁移旧版全局记录：用户要求从空记录开始重新测试。
+    state = load_json(STATE, {"rooms": {}})
+    rooms_state = state.get("rooms", {})
+    if not isinstance(rooms_state, dict):
+        rooms_state = {}
+    # 清理异常数据形态，避免损坏的频道状态影响本轮推送。
+    normalized_rooms = {}
+    for room_id, room_data in rooms_state.items():
+        if not isinstance(room_data, dict):
+            continue
+        channels_data = room_data.get("channels", {})
+        if not isinstance(channels_data, dict):
+            continue
+        normalized_channels = {}
+        for channel_id, channel_data in channels_data.items():
+            if not isinstance(channel_data, dict):
+                continue
+            keys = channel_data.get("sent_post_keys", [])
+            dates = channel_data.get("sent_post_dates", [])
+            normalized_channels[str(channel_id)] = {
+                "sent_post_keys": keys if isinstance(keys, list) else [],
+                "sent_post_dates": dates if isinstance(dates, list) else [],
+            }
+        normalized_rooms[str(room_id)] = {"channels": normalized_channels}
+    rooms_state = normalized_rooms
     errors = []
     reachable = False
     posts = []
@@ -169,8 +147,6 @@ def main() -> None:
     posts = list(unique_posts.values())
     posts.sort(key=lambda item: item.get("posted_at") or datetime.min.replace(tzinfo=timezone.utc))
 
-    sent_keys = list(state.get("sent_post_keys", []))
-    sent_dates = list(state.get("sent_post_dates", []))
     sent_count = 0
     failures = 0
 
@@ -203,8 +179,6 @@ def main() -> None:
         post, posted, start_at, source_zone, duration, end_ts = selected
         post_key = key_for(post)
         post_date = posted.strftime("%Y-%m-%d")
-        if post_key in sent:
-            log.info("该维护公告已全部发送，跳过（推文ID=%s）", canonical_post_id(post) or "unknown")
         else:
             maintenance = {
                 "source_account": "@TheDivisionGame",
@@ -223,26 +197,6 @@ def main() -> None:
             }
             card = build_maintenance_card(maintenance, int(now.timestamp()))
             message = json.dumps({"data": [card]}, ensure_ascii=False, separators=(",", ":"))
-            delivery_record = deliveries.setdefault(post_key, {
-                "post_id": canonical_post_id(post),
-                "post_date_beijing": post_date,
-                "post_url": post.get("url", ""),
-                "rooms": [],
-            })
-            if isinstance(delivery_record, list):
-                delivery_record = {"rooms": []}
-                deliveries[post_key] = delivery_record
-            room_records = delivery_record.setdefault("rooms", [])
-            delivered_targets = set()
-            for room_record in room_records:
-                if not isinstance(room_record, dict):
-                    continue
-                for channel_record in room_record.get("channels", []):
-                    if isinstance(channel_record, dict):
-                        delivered_targets.add("{}:{}:{}".format(
-                            room_record.get("room_id"), channel_record.get("channel_id"),
-                            channel_record.get("channel_type", 0)
-                        ))
             for target in subscriptions:
                 target_room_id = target["room_id"]
                 target_channel_info = target["channel_info"]
@@ -250,53 +204,30 @@ def main() -> None:
                     target_room_id, target_channel_info["channel_id"],
                     target_channel_info.get("channel_type", 0)
                 )
-                if target_key in delivered_targets:
+                room_key = str(target_room_id)
+                channel_key = str(target_channel_info["channel_id"])
+                room_state = rooms_state.setdefault(room_key, {"channels": {}})
+                channel_state = room_state.setdefault("channels", {}).setdefault(
+                    channel_key, {"sent_post_keys": [], "sent_post_dates": []}
+                )
+                if post_key in channel_state["sent_post_keys"]:
+                    log.info("该公告已发送到此频道，跳过 room_id=%s channel_id=%s post=%s",
+                             room_key, channel_key, canonical_post_id(post) or "unknown")
                     continue
                 try:
-                    response = bot.send_card(target_room_id, target_channel_info, message) or {}
-                    sent_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-                    room_record = next(
-                        (item for item in room_records if str(item.get("room_id")) == str(target_room_id)),
-                        None,
-                    )
-                    if room_record is None:
-                        room_record = {"room_id": str(target_room_id), "channels": []}
-                        room_records.append(room_record)
-                    room_record.setdefault("channels", []).append({
-                        "channel_id": str(target_channel_info["channel_id"]),
-                        "channel_type": int(target_channel_info.get("channel_type", 0) or 0),
-                        "message_id": response.get("message_id"),
-                        "sent_at": sent_at,
-                    })
-                    delivered_targets.add(target_key)
-                    log.info(
-                        "维护公告已发送 room_id=%s channel_id=%s message_id=%s sent_at=%s post=%s",
-                        target_room_id, target_channel_info["channel_id"],
-                        response.get("message_id") or "接口未返回消息ID", sent_at,
-                        maintenance["post_date_beijing"],
-                    )
+                    bot.send_card(target_room_id, target_channel_info, message)
+                    channel_state["sent_post_keys"] = (channel_state["sent_post_keys"] + [post_key])[-MAX_KEYS:]
+                    channel_state["sent_post_dates"] = (channel_state["sent_post_dates"] + [post_date])[-MAX_KEYS:]
+                    sent_count += 1
+                    log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
+                             room_key, channel_key, maintenance["post_date_beijing"])
                 except Exception:
                     failures += 1
                     log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
                                   target_room_id, target_channel_info["channel_id"], post.get("url", ""))
-            delivery_record["rooms"] = room_records
-            if len(delivered_targets) == len(subscriptions):
-                sent.add(post_key)
-                sent_keys.append(post_key)
-                sent_post_dates.add(post_date)
-                sent_dates.append(post_date)
-                sent_count += 1
-            else:
-                log.warning("维护公告尚未发送到全部频道：成功 %d/%d",
-                            len(delivered_targets), len(subscriptions))
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps({
-        "sent_post_keys": sent_keys[-MAX_KEYS:],
-        "sent_post_dates": sent_dates[-MAX_KEYS:],
-        "deliveries": deliveries,
-        "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    STATE.write_text(json.dumps({"rooms": rooms_state}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     log.info("本轮检查完成：发送 %d 条，失败 %d 条", sent_count, failures)
     if failures:
