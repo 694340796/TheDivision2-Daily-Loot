@@ -275,7 +275,8 @@ def main() -> None:
             if fresh:
                 all_posts.extend(fresh)
                 log.info("从 %s 获取到 %d 条最近 %s 小时内的维护动态", feed, len(fresh), int(MAX_POST_AGE.total_seconds() // 3600))
-            if not fresh:\n                log.info("来源可访问，但没有最近 %s 小时内的维护公告：%s", int(MAX_POST_AGE.total_seconds() // 3600), feed)
+            if not fresh:
+                log.info("来源可访问，但没有最近 %s 小时内的维护公告：%s", int(MAX_POST_AGE.total_seconds() // 3600), feed)
         except Exception as exc:
             errors.append(f"{feed}: {exc}")
             log.warning("公开 X Feed 不可用：%s：%s", feed, exc)
@@ -309,7 +310,7 @@ def main() -> None:
             "announcement": None,
             "post_url": None,
             "fetched_at_beijing": fetched_at,
-            "parser_note": "RSS 可访问，但最近 5 天没有维护公告。",
+            "parser_note": f"RSS 可访问，但最近 {int(MAX_POST_AGE.total_seconds() // 3600)} 小时没有维护公告。",
         })
         return
 
