@@ -67,14 +67,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     token = os.getenv("HEYCHAT_BOT_TOKEN", "").strip()
     subscription = load_json(SUBSCRIPTION, {})
-    room_id = str(subscription.get("room_id") or "").strip()
-    channel_info = subscription.get("channel_info")
-    blackbox_enabled = bool(
-        token and room_id and isinstance(channel_info, dict) and channel_info.get("channel_id")
-    )
+    subscriptions = HeychatBot._normalize_subscriptions(subscription)
+    blackbox_enabled = bool(token and subscriptions)
     bot = HeychatBot(token) if blackbox_enabled else None
     if not blackbox_enabled:
         log.warning("黑盒 Bot 未配置有效凭据或订阅频道，本轮只检查公告，不发送消息")
+    else:
+        log.info("已加载 %d 个订阅频道，维护公告将逐一发送", len(subscriptions))
 
     now = datetime.now(timezone.utc)
     now_beijing = now.astimezone(BEIJING)
@@ -178,17 +177,20 @@ def main() -> None:
         if bot is None:
             continue
 
-        try:
-            bot.send_card(room_id, channel_info, message)
-            log.info(
-                "维护公告已发送到黑盒 Bot：posted=%s start=%s duration=%s end=%s url=%s",
-                maintenance["post_date_beijing"], maintenance["maintenance_start_beijing"],
-                maintenance["duration_text"], maintenance["maintenance_end_beijing"],
-                maintenance["post_url"],
-            )
-        except Exception:
-            failures += 1
-            log.exception("黑盒 Bot 维护公告推送失败：%s", post.get("url", ""))
+        delivery_failures = 0
+        for target in subscriptions:
+            target_room_id = target["room_id"]
+            target_channel_info = target["channel_info"]
+            try:
+                bot.send_card(target_room_id, target_channel_info, message)
+                log.info("维护公告已发送 room_id=%s channel_id=%s post=%s",
+                    target_room_id, target_channel_info["channel_id"], maintenance["post_date_beijing"])
+            except Exception:
+                delivery_failures += 1
+                failures += 1
+                log.exception("维护公告推送失败 room_id=%s channel_id=%s url=%s",
+                    target_room_id, target_channel_info["channel_id"], post.get("url", ""))
+        if delivery_failures:
             continue
 
         # 仅成功发送后记录去重键；同时更新内存集合，避免本轮重复。
