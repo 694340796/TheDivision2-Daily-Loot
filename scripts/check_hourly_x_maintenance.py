@@ -116,6 +116,17 @@ def main() -> None:
                 record["rooms"] = list(room_map.values())
                 record.pop("channels", None)
             record.setdefault("rooms", [])
+            # 每个房间只保留一个节点，合并重复房间记录。
+            merged_rooms = {}
+            for room in record["rooms"]:
+                if not isinstance(room, dict):
+                    continue
+                room_id = str(room.get("room_id") or "")
+                target = merged_rooms.setdefault(room_id, {"room_id": room_id, "channels": []})
+                target["channels"].extend(
+                    item for item in room.get("channels", []) if isinstance(item, dict)
+                )
+            record["rooms"] = list(merged_rooms.values())
     errors = []
     reachable = False
     posts = []
