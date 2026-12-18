@@ -107,7 +107,12 @@ def main() -> None:
                         continue
                     room_id = str(channel.get("room_id") or "")
                     room = room_map.setdefault(room_id, {"room_id": room_id, "channels": []})
-                    room["channels"].append({k: v for k, v in channel.items() if k != "room_id"})
+                    if isinstance(channel.get("channels"), list):
+                        room["channels"].extend(
+                            item for item in channel["channels"] if isinstance(item, dict)
+                        )
+                    else:
+                        room["channels"].append({k: v for k, v in channel.items() if k != "room_id"})
                 record["rooms"] = list(room_map.values())
                 record.pop("channels", None)
             record.setdefault("rooms", [])
