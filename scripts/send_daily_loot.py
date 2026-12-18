@@ -42,7 +42,7 @@ def save_delivery_state(state: dict) -> None:
     DELIVERY_STATE.parent.mkdir(parents=True, exist_ok=True)
     temporary = DELIVERY_STATE.with_suffix(".json.tmp")
     temporary.write_text(
-        json.dumps(state, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     temporary.replace(DELIVERY_STATE)
