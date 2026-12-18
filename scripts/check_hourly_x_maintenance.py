@@ -120,6 +120,22 @@ def main() -> None:
         if active_channels:
             rooms_state[room_id] = {"channels": active_channels}
 
+    # 按当前订阅自动补齐新房间/频道；取消订阅的房间/频道已在上方清理。
+    for target in subscriptions:
+        room_key = str(target["room_id"])
+        channel_key = str(target["channel_info"]["channel_id"])
+        room_entry = rooms_state.setdefault(room_key, {"channels": {}})
+        room_entry.setdefault("channels", {}).setdefault(
+            channel_key, {"sent_post_keys": [], "sent_post_dates": []}
+        )
+
+    # 先同步订阅结构，确保即使本轮没有公告，新频道也会建档、已取消频道也会清理。
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(
+        json.dumps(rooms_state, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     errors = []
     reachable = False
     posts = []
