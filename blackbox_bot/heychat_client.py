@@ -98,11 +98,35 @@ class HeychatBot:
                 if status not in (None, "ok", "success") or code not in (0, 200, "0", "200", None):
                     raise RuntimeError(f"黑盒卡片接口业务失败：{body[:500]}")
             logger.info("黑盒原生卡片请求已接受，HTTP %s，响应=%s", response.status, body[:300])
+            # 只保存接口实际返回的消息 ID，不猜测或伪造。
+            message_id = None
+            if isinstance(result, dict):
+                message_id = result.get("message_id") or result.get("msg_id")
+                data = result.get("data")
+                if message_id is None and isinstance(data, dict):
+                    message_id = data.get("message_id") or data.get("msg_id")
+            return {"message_id": str(message_id) if message_id is not None else None,
+                    "http_status": response.status}
 
     @staticmethod
     def _normalize_subscriptions(data) -> list[dict]:
         """兼容旧版单频道文件，并过滤无效或重复订阅。"""
-        if isinstance(data, dict) and isinstance(data.get("subscriptions"), list):
+        if isinstance(data, dict) and isinstance(data.get("rooms"), list):
+            records = []
+            for room in data["rooms"]:
+                if not isinstance(room, dict):
+                    continue
+                for channel in room.get("channels", []):
+                    if isinstance(channel, dict):
+                        records.append({
+                            "room_id": room.get("room_id"),
+                            "channel_info": {
+                                "channel_id": channel.get("channel_id"),
+                                "channel_type": channel.get("channel_type", 0),
+                            },
+                            "subscribed_at": channel.get("subscribed_at") or room.get("subscribed_at") or "",
+                        })
+        elif isinstance(data, dict) and isinstance(data.get("subscriptions"), list):
             records = data["subscriptions"]
         elif isinstance(data, dict) and data.get("room_id"):
             records = [data]
@@ -128,6 +152,21 @@ class HeychatBot:
                 "subscribed_at": item.get("subscribed_at") or "",
             }
         return list(unique.values())
+
+    @staticmethod
+    def _group_subscriptions(records: list[dict], updated_at: str) -> dict:
+        """以房间为一级节点、频道为二级节点保存订阅信息。"""
+        rooms = {}
+        for item in records:
+            room_id = str(item["room_id"])
+            channel = item["channel_info"]
+            room = rooms.setdefault(room_id, {"room_id": room_id, "channels": []})
+            room["channels"].append({
+                "channel_id": str(channel["channel_id"]),
+                "channel_type": int(channel.get("channel_type", 0) or 0),
+                "subscribed_at": item.get("subscribed_at") or updated_at,
+            })
+        return {"rooms": list(rooms.values()), "updated_at": updated_at}
 
     @staticmethod
     def load_subscriptions() -> list[dict]:
@@ -190,7 +229,7 @@ class HeychatBot:
             item["room_id"], item["channel_info"]["channel_id"], item["channel_info"]["channel_type"]
         ) != key]
         merged.append(record)
-        document = {"subscriptions": merged, "updated_at": record["subscribed_at"]}
+        document = self._group_subscriptions(merged, record["subscribed_at"])
         encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")).decode("ascii")
         body = {"message": "chore: add blackbox channel subscription", "content": encoded, "branch": BRANCH}
         if current_sha:
@@ -240,7 +279,7 @@ class HeychatBot:
             return False
 
         now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
-        document = {"subscriptions": remaining, "updated_at": now}
+        document = self._group_subscriptions(remaining, now)
         encoded = base64.b64encode((json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")).decode("ascii")
         body = {
             "message": "chore: remove blackbox channel subscription",
