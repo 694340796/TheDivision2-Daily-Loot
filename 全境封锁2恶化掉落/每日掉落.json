@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-19",
+  "snapshot_date": "2026-12-20",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "地下联通道公园",
-      "loot": "未来主动权",
+      "loot": "专注连队",
       "category": "装备组",
       "mission_en": "Pathway Park",
-      "loot_en": "Future Initiative"
+      "loot_en": "Concentrated Company"
     },
     {
       "mission": "白橡木营地",
-      "loot": "步枪",
-      "category": "武器类型",
+      "loot": "Hunters Fury",
+      "category": "装备组",
       "mission_en": "Camp White Oak",
-      "loot_en": "Rifle"
+      "loot_en": "Hunters Fury"
     },
     {
       "mission": "华盛顿大酒店",
-      "loot": "军团特攻",
+      "loot": "冷漠",
       "category": "装备组",
       "mission_en": "Grand Washington Hotel",
-      "loot_en": "Legatus S.p.A."
+      "loot_en": "Lengmo"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "破碎点",
+      "loot": "战队合金",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Breaking Point"
+      "loot_en": "Unit Alloys"
     },
     {
       "mission": "联邦急难地下碉堡",
-      "loot": "突击步枪",
-      "category": "武器类型",
+      "loot": "护膝",
+      "category": "装备组",
       "mission_en": "Federal Emergency Bunker",
-      "loot_en": "Assault Rifle"
+      "loot_en": "Kneepad"
     }
   ],
   "vendor": [
     [
-      "2026-12-19",
+      "2026-12-20",
       "武器",
-      "手枪"
+      "霰弹枪"
     ],
     [
-      "2026-12-19",
+      "2026-12-20",
       "装备",
-      "护膝"
+      "胸甲"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-19T16:03:07+08:00"
+  "_github_fetched_at": "2026-12-20T16:03:08+08:00"
 }

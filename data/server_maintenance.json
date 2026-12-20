@@ -1,8 +1,8 @@
 {
   "source_account": "@TheDivisionGame",
   "status": "announcement_found",
-  "post_date_beijing": "2026-12-19 03:46:28",
-  "post_timestamp": 1797623188,
+  "post_date_beijing": "2026-12-19 19:34:36",
+  "post_timestamp": 1797680076,
   "maintenance_start_beijing": "2026-12-19 16:30",
   "maintenance_start_timestamp": 1797669000,
   "source_timezone": "CET",
@@ -10,8 +10,8 @@
   "duration_text": "3小时",
   "countdown_end_time": 1797679800,
   "maintenance_end_beijing": "2026-12-19 19:30",
-  "announcement": "#TheDivision2 maintenance alert! 📅 Saturday, December 19 🕐 9:30 AM CET, 3:30 AM ET, 12:30 AM PT ⏳ Estimated downtime: 3 hours 🔸The maintenance will include fixes for: - Unintended Prototype drops on any difficulty when Directives are active - Polar Light keys and community challenge personal donation progress are not shared between different player characters - GeForce Now/Steam Deck launch issues The issue with Core Attribute Schematics (TCTD2-10715) will require a different type of maintenance and players can expect it to be fixed early next year, with affected Prototype Gear being reverted to its original attributes. #TheDivision2 maintenance alert! 📅 Saturday, December 19 🕐 9:30 AM CET, 3:30 AM ET, 12:30 AM PT ⏳ Estimated downtime: 3 hours 🔸The maintenance will include fixes for: - Unintended Prototype drops on any difficulty when Directives are active - Polar Light keys and community challenge personal donation progress are not shared between different player characters - GeForce Now/Steam Deck launch issues The issue with Core Attribute Schematics (TCTD2-10715) will require a different type of maintenance and players can expect it to be fixed early next year, with affected Prototype Gear being reverted to its original attributes.",
-  "post_url": "http://nitter.mizuki.st/TheDivisionGame/status/2134012440169828842#m",
-  "fetched_at_beijing": "2026-12-19T16:03:07+08:00",
+  "announcement": "The maintenance has been completed. Please note that GeForce Now fixes can take longer to be applied. The maintenance has been completed. Please note that GeForce Now fixes can take longer to be applied. Tom Clancy's The Division: #TheDivision2 maintenance alert! 📅 Saturday, December 19 🕐 9:30 AM CET, 3:30 AM ET, 12:30 AM PT ⏳ Estimated downtime: 3 hours 🔸The maintenance will include fixes for: - Unintended Prototype drops on any difficulty when Directives are active - Polar Light keys and community challenge personal donation progress are not shared between different player characters - GeForce Now/Steam Deck launch issues The issue with Core Attribute Schematics (TCTD2-10715) will require a different type of maintenance and players can expect it to be fixed early next year, with affected Prototype Gear being reverted to its original attributes. Link: https://x.com/TheDivisionGame/status/2134012440169828842",
+  "post_url": "https://x.com/TheDivisionGame/status/2134251045266116805",
+  "fetched_at_beijing": "2026-12-20T16:03:08+08:00",
   "parser_note": "只接受最近 168 小时内的公告；支持相对发布时间和明确时区的绝对时间。没有明确维护时长时不生成结束倒计时。"
 }
