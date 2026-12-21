@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-20",
+  "snapshot_date": "2026-12-21",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "地下联通道公园",
-      "loot": "专注连队",
+      "loot": "庇护",
       "category": "装备组",
       "mission_en": "Pathway Park",
-      "loot_en": "Concentrated Company"
+      "loot_en": "Aegis"
     },
     {
       "mission": "白橡木营地",
-      "loot": "Hunters Fury",
+      "loot": "日蚀协定",
       "category": "装备组",
       "mission_en": "Camp White Oak",
-      "loot_en": "Hunters Fury"
+      "loot_en": "Eclipse Protocol"
     },
     {
       "mission": "华盛顿大酒店",
-      "loot": "冷漠",
+      "loot": "飞龙纺织",
       "category": "装备组",
       "mission_en": "Grand Washington Hotel",
-      "loot_en": "Lengmo"
+      "loot_en": "Wyvern Wear"
     },
     {
       "mission": "杰弗逊贸易中心",
-      "loot": "战队合金",
+      "loot": "贝尔斯通军火",
       "category": "装备组",
       "mission_en": "Jefferson Trade Center",
-      "loot_en": "Unit Alloys"
+      "loot_en": "Belstone Armory"
     },
     {
       "mission": "联邦急难地下碉堡",
-      "loot": "护膝",
+      "loot": "精密组件",
       "category": "装备组",
       "mission_en": "Federal Emergency Bunker",
-      "loot_en": "Kneepad"
+      "loot_en": "Measured Assembly"
     }
   ],
   "vendor": [
     [
-      "2026-12-20",
+      "2026-12-21",
       "武器",
-      "霰弹枪"
+      "突击步枪"
     ],
     [
-      "2026-12-20",
+      "2026-12-21",
       "装备",
-      "胸甲"
+      "面具"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-20T16:03:08+08:00"
+  "_github_fetched_at": "2026-12-21T16:03:07+08:00"
 }
