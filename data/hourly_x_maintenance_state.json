@@ -2,29 +2,17 @@
   "3434193797091696640": {
     "channels": {
       "3434193797108473862": {
-        "sent_post_keys": [
-          "433855da9b9b1e70def2f43261c3ab652832e6dfc113241247661c7b41795b45"
-        ],
-        "sent_post_dates": [
-          "2026-12-19"
-        ]
+        "sent_post_keys": [],
+        "sent_post_dates": []
       },
       "3602426442664247296": {
-        "sent_post_keys": [
-          "433855da9b9b1e70def2f43261c3ab652832e6dfc113241247661c7b41795b45"
-        ],
-        "sent_post_dates": [
-          "2026-12-19"
-        ]
+        "sent_post_keys": [],
+        "sent_post_dates": []
       },
       "3602426542757117952": {
-        "sent_post_keys": [
-          "433855da9b9b1e70def2f43261c3ab652832e6dfc113241247661c7b41795b45"
-        ],
-        "sent_post_dates": [
-          "2026-12-19"
-        ]
+        "sent_post_keys": [],
+        "sent_post_dates": []
       }
     }
   }
-}\n
+}
