@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-21",
+  "snapshot_date": "2026-12-22",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
-      "mission": "地下联通道公园",
-      "loot": "庇护",
+      "mission": "自由岛",
+      "loot": "中国光能工业公司",
       "category": "装备组",
-      "mission_en": "Pathway Park",
-      "loot_en": "Aegis"
+      "mission_en": "Liberty Island",
+      "loot_en": "China Light Industries"
     },
     {
-      "mission": "白橡木营地",
-      "loot": "日蚀协定",
+      "mission": "波托马克活动中心",
+      "loot": "面具",
       "category": "装备组",
-      "mission_en": "Camp White Oak",
-      "loot_en": "Eclipse Protocol"
+      "mission_en": "Potomac Event Center",
+      "loot_en": "Mask"
     },
     {
-      "mission": "华盛顿大酒店",
-      "loot": "飞龙纺织",
+      "mission": "美国历史博物馆",
+      "loot": "道格拉斯与哈定企业",
       "category": "装备组",
-      "mission_en": "Grand Washington Hotel",
-      "loot_en": "Wyvern Wear"
+      "mission_en": "American History Museum",
+      "loot_en": "Douglas & Harding"
     },
     {
-      "mission": "杰弗逊贸易中心",
-      "loot": "贝尔斯通军火",
+      "mission": "杰佛逊广场",
+      "loot": "真实爱国者",
       "category": "装备组",
-      "mission_en": "Jefferson Trade Center",
-      "loot_en": "Belstone Armory"
+      "mission_en": "Jefferson Plaza",
+      "loot_en": "True Patriot"
     },
     {
-      "mission": "联邦急难地下碉堡",
-      "loot": "精密组件",
+      "mission": "航空航天博物馆",
+      "loot": "戈兰装备有限公司",
       "category": "装备组",
-      "mission_en": "Federal Emergency Bunker",
-      "loot_en": "Measured Assembly"
+      "mission_en": "Air & Space Museum",
+      "loot_en": "Golan Gear Ltd"
     }
   ],
   "vendor": [
     [
-      "2026-12-21",
+      "2026-12-22",
       "武器",
-      "突击步枪"
+      "冲锋枪"
     ],
     [
-      "2026-12-21",
+      "2026-12-22",
       "装备",
-      "面具"
+      "护膝"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-21T16:03:07+08:00"
+  "_github_fetched_at": "2026-12-22T16:03:10+08:00"
 }
