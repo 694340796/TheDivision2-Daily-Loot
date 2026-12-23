@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-22",
+  "snapshot_date": "2026-12-23",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "自由岛",
-      "loot": "中国光能工业公司",
+      "loot": "装备模块",
       "category": "装备组",
       "mission_en": "Liberty Island",
-      "loot_en": "China Light Industries"
+      "loot_en": "Gear Mods"
     },
     {
       "mission": "波托马克活动中心",
-      "loot": "面具",
+      "loot": "火绳枪军火公司",
       "category": "装备组",
       "mission_en": "Potomac Event Center",
-      "loot_en": "Mask"
+      "loot_en": "Brazos de Arcabuz"
     },
     {
       "mission": "美国历史博物馆",
-      "loot": "道格拉斯与哈定企业",
+      "loot": "庇护",
       "category": "装备组",
       "mission_en": "American History Museum",
-      "loot_en": "Douglas & Harding"
+      "loot_en": "Aegis"
     },
     {
       "mission": "杰佛逊广场",
-      "loot": "真实爱国者",
+      "loot": "战队合金",
       "category": "装备组",
       "mission_en": "Jefferson Plaza",
-      "loot_en": "True Patriot"
+      "loot_en": "Unit Alloys"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "戈兰装备有限公司",
+      "loot": "索寇罗夫企业",
       "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Golan Gear Ltd"
+      "loot_en": "Sokolov Concern"
     }
   ],
   "vendor": [
     [
-      "2026-12-22",
+      "2026-12-23",
       "武器",
-      "冲锋枪"
+      "步枪"
     ],
     [
-      "2026-12-22",
+      "2026-12-23",
       "装备",
-      "护膝"
+      "胸甲"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-22T16:03:10+08:00"
+  "_github_fetched_at": "2026-12-23T16:03:06+08:00"
 }
