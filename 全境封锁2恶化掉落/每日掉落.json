@@ -1,52 +1,52 @@
 {
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-24",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "自由岛",
-      "loot": "装备模块",
+      "loot": "装配工",
       "category": "装备组",
       "mission_en": "Liberty Island",
-      "loot_en": "Gear Mods"
+      "loot_en": "Rigger"
     },
     {
       "mission": "波托马克活动中心",
-      "loot": "火绳枪军火公司",
+      "loot": "哈布斯堡禁卫",
       "category": "装备组",
       "mission_en": "Potomac Event Center",
-      "loot_en": "Brazos de Arcabuz"
+      "loot_en": "Habsburg Guard"
     },
     {
       "mission": "美国历史博物馆",
-      "loot": "庇护",
+      "loot": "索寇罗夫企业",
       "category": "装备组",
       "mission_en": "American History Museum",
-      "loot_en": "Aegis"
+      "loot_en": "Sokolov Concern"
     },
     {
       "mission": "杰佛逊广场",
-      "loot": "战队合金",
+      "loot": "手套",
       "category": "装备组",
       "mission_en": "Jefferson Plaza",
-      "loot_en": "Unit Alloys"
+      "loot_en": "Gloves"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "索寇罗夫企业",
+      "loot": "A、8 两对",
       "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Sokolov Concern"
+      "loot_en": "Aces & Eights"
     }
   ],
   "vendor": [
     [
-      "2026-12-23",
+      "2026-12-24",
       "武器",
-      "步枪"
+      "霰弹枪"
     ],
     [
-      "2026-12-23",
+      "2026-12-24",
       "装备",
       "胸甲"
     ]
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-23T16:03:06+08:00"
+  "_github_fetched_at": "2026-12-24T16:03:11+08:00"
 }
