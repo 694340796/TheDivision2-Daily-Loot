@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-25",
+  "snapshot_date": "2026-12-26",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "自由岛",
-      "loot": "专注连队",
+      "loot": "阿尔拉蒂企业",
       "category": "装备组",
       "mission_en": "Liberty Island",
-      "loot_en": "Concentrated Company"
+      "loot_en": "Airaldi Holdings"
     },
     {
       "mission": "波托马克活动中心",
-      "loot": "核心力量",
+      "loot": "贝哲陶夫",
       "category": "装备组",
       "mission_en": "Potomac Event Center",
-      "loot_en": "Core Strength"
+      "loot_en": "Badger Tuff"
     },
     {
       "mission": "美国历史博物馆",
-      "loot": "先驱工业",
+      "loot": "李希特与凯萨有限公司",
       "category": "装备组",
       "mission_en": "American History Museum",
-      "loot_en": "Uzina Getica"
+      "loot_en": "Richter & Kaiser GmbH"
     },
     {
       "mission": "杰佛逊广场",
-      "loot": "冷漠",
+      "loot": "装备模块",
       "category": "装备组",
       "mission_en": "Jefferson Plaza",
-      "loot_en": "Lengmo"
+      "loot_en": "Gear Mods"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "芳心终结者",
+      "loot": "核心力量",
       "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Heartbreaker"
+      "loot_en": "Core Strength"
     }
   ],
   "vendor": [
     [
-      "2026-12-25",
+      "2026-12-26",
       "武器",
-      "霰弹枪"
+      "步枪"
     ],
     [
-      "2026-12-25",
+      "2026-12-26",
       "装备",
-      "护膝"
+      "面具"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-25T16:03:06+08:00"
+  "_github_fetched_at": "2026-12-26T16:03:05+08:00"
 }
