@@ -1,52 +1,52 @@
 {
-  "snapshot_date": "2026-12-26",
+  "snapshot_date": "2026-12-27",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "自由岛",
-      "loot": "阿尔拉蒂企业",
+      "loot": "飞龙纺织",
       "category": "装备组",
       "mission_en": "Liberty Island",
-      "loot_en": "Airaldi Holdings"
+      "loot_en": "Wyvern Wear"
     },
     {
       "mission": "波托马克活动中心",
-      "loot": "贝哲陶夫",
-      "category": "装备组",
+      "loot": "手枪",
+      "category": "武器类型",
       "mission_en": "Potomac Event Center",
-      "loot_en": "Badger Tuff"
+      "loot_en": "Pistol"
     },
     {
       "mission": "美国历史博物馆",
-      "loot": "李希特与凯萨有限公司",
+      "loot": "破碎点",
       "category": "装备组",
       "mission_en": "American History Museum",
-      "loot_en": "Richter & Kaiser GmbH"
+      "loot_en": "Breaking Point"
     },
     {
       "mission": "杰佛逊广场",
-      "loot": "装备模块",
+      "loot": "冷漠",
       "category": "装备组",
       "mission_en": "Jefferson Plaza",
-      "loot_en": "Gear Mods"
+      "loot_en": "Lengmo"
     },
     {
       "mission": "航空航天博物馆",
-      "loot": "核心力量",
+      "loot": "军团特攻",
       "category": "装备组",
       "mission_en": "Air & Space Museum",
-      "loot_en": "Core Strength"
+      "loot_en": "Legatus S.p.A."
     }
   ],
   "vendor": [
     [
-      "2026-12-26",
+      "2026-12-27",
       "武器",
-      "步枪"
+      "轻机枪"
     ],
     [
-      "2026-12-26",
+      "2026-12-27",
       "装备",
       "面具"
     ]
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-26T16:03:05+08:00"
+  "_github_fetched_at": "2026-12-27T16:03:12+08:00"
 }
