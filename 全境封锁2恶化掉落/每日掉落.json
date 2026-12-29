@@ -1,52 +1,52 @@
 {
-  "snapshot_date": "2026-12-28",
+  "snapshot_date": "2026-12-29",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
-      "mission": "自由岛",
-      "loot": "背包",
-      "category": "装备组",
-      "mission_en": "Liberty Island",
-      "loot_en": "Backpack"
-    },
-    {
-      "mission": "波托马克活动中心",
-      "loot": "芳心终结者",
-      "category": "装备组",
-      "mission_en": "Potomac Event Center",
-      "loot_en": "Heartbreaker"
-    },
-    {
-      "mission": "美国历史博物馆",
+      "mission": "五角大楼",
       "loot": "面具",
       "category": "装备组",
-      "mission_en": "American History Museum",
+      "mission_en": "The Pentagon",
       "loot_en": "Mask"
     },
     {
-      "mission": "杰佛逊广场",
-      "loot": "突袭者战斗装备",
+      "mission": "国防高等研究计划署实验室",
+      "loot": "余烬引擎",
       "category": "装备组",
-      "mission_en": "Jefferson Plaza",
-      "loot_en": "Strikers Battlegear"
+      "mission_en": "DARPA Research Labs",
+      "loot_en": "Ember Engine"
     },
     {
-      "mission": "航空航天博物馆",
-      "loot": "女皇国际",
+      "mission": "区域联盟体育馆",
+      "loot": "索寇罗夫企业",
       "category": "装备组",
-      "mission_en": "Air & Space Museum",
-      "loot_en": "Empress International"
+      "mission_en": "District Union Arena",
+      "loot_en": "Sokolov Concern"
+    },
+    {
+      "mission": "罗斯福岛",
+      "loot": "毒蜥守卫队",
+      "category": "装备组",
+      "mission_en": "Roosevelt Island",
+      "loot_en": "Gila Guard"
+    },
+    {
+      "mission": "航天局总部",
+      "loot": "Body Armor",
+      "category": "装备组",
+      "mission_en": "Space Administration HQ",
+      "loot_en": "Body Armor"
     }
   ],
   "vendor": [
     [
-      "2026-12-28",
+      "2026-12-29",
       "武器",
-      "霰弹枪"
+      "突击步枪"
     ],
     [
-      "2026-12-28",
+      "2026-12-29",
       "装备",
       "枪套"
     ]
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-28T16:03:09+08:00"
+  "_github_fetched_at": "2026-12-29T16:03:09+08:00"
 }
