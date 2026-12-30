@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2026-12-29",
+  "snapshot_date": "2026-12-30",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "五角大楼",
-      "loot": "面具",
+      "loot": "道格拉斯与哈定企业",
       "category": "装备组",
       "mission_en": "The Pentagon",
-      "loot_en": "Mask"
+      "loot_en": "Douglas & Harding"
     },
     {
       "mission": "国防高等研究计划署实验室",
-      "loot": "余烬引擎",
+      "loot": "皇家工艺",
       "category": "装备组",
       "mission_en": "DARPA Research Labs",
-      "loot_en": "Ember Engine"
+      "loot_en": "Royal Works"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "索寇罗夫企业",
+      "loot": "烈焰大炮",
       "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Sokolov Concern"
+      "loot_en": "Hotshot"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "毒蜥守卫队",
+      "loot": "火绳枪军火公司",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Gila Guard"
+      "loot_en": "Brazos de Arcabuz"
     },
     {
       "mission": "航天局总部",
-      "loot": "Body Armor",
+      "loot": "栅状钢铁",
       "category": "装备组",
       "mission_en": "Space Administration HQ",
-      "loot_en": "Body Armor"
+      "loot_en": "Palisade Steelworks"
     }
   ],
   "vendor": [
     [
-      "2026-12-29",
+      "2026-12-30",
       "武器",
-      "突击步枪"
+      "手枪"
     ],
     [
-      "2026-12-29",
+      "2026-12-30",
       "装备",
-      "枪套"
+      "面具"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2026-12-29T16:03:09+08:00"
+  "_github_fetched_at": "2026-12-30T16:03:07+08:00"
 }
