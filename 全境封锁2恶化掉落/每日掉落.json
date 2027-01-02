@@ -1,54 +1,54 @@
 {
-  "snapshot_date": "2027-01-01",
+  "snapshot_date": "2027-01-02",
   "source_url": "https://prototrack.gg/target-loot/target-loot-current.txt",
   "rotation": "Weekly Escalation Rotation",
   "current": [
     {
       "mission": "五角大楼",
-      "loot": "哈瑙公司",
+      "loot": "装备模块",
       "category": "装备组",
       "mission_en": "The Pentagon",
-      "loot_en": "Hana-U Corporation"
+      "loot_en": "Gear Mods"
     },
     {
       "mission": "国防高等研究计划署实验室",
-      "loot": "火绳枪军火公司",
+      "loot": "栅状钢铁",
       "category": "装备组",
       "mission_en": "DARPA Research Labs",
-      "loot_en": "Brazos de Arcabuz"
+      "loot_en": "Palisade Steelworks"
     },
     {
       "mission": "区域联盟体育馆",
-      "loot": "政令进行式",
+      "loot": "贝哲陶夫",
       "category": "装备组",
       "mission_en": "District Union Arena",
-      "loot_en": "Ongoing Directive"
+      "loot_en": "Badger Tuff"
     },
     {
       "mission": "罗斯福岛",
-      "loot": "A、8 两对",
+      "loot": "飞龙纺织",
       "category": "装备组",
       "mission_en": "Roosevelt Island",
-      "loot_en": "Aces & Eights"
+      "loot_en": "Wyvern Wear"
     },
     {
       "mission": "航天局总部",
-      "loot": "装备模块",
-      "category": "装备组",
+      "loot": "步枪",
+      "category": "武器类型",
       "mission_en": "Space Administration HQ",
-      "loot_en": "Gear Mods"
+      "loot_en": "Rifle"
     }
   ],
   "vendor": [
     [
-      "2027-01-01",
+      "2027-01-02",
       "武器",
-      "突击步枪"
+      "步枪"
     ],
     [
-      "2027-01-01",
+      "2027-01-02",
       "装备",
-      "胸甲"
+      "背包"
     ]
   ],
   "icons": {
@@ -131,5 +131,5 @@
     "霰弹枪": "ui/wt_shotgun.png",
     "面具": "ui/gs_mask.png"
   },
-  "_github_fetched_at": "2027-01-01T16:03:06+08:00"
+  "_github_fetched_at": "2027-01-02T16:03:04+08:00"
 }
